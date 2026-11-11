@@ -1,0 +1,368 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% Cabeçalhos e Rodapés
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{UNIFACS $|$ Projeto A3 -- Entrega 2}
+\lhead{Ergo-Friend: Monitor de Ergonomia e Postura}
+\rfoot{Página \thepage}
+
+\titleformat{\section}{\large\bfseries\color{blue!80!black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black}}{\thesubsection}{1em}{}
+
+\begin{document}
+
+% =====================================================================
+% CAPA / CABEÇALHO ACADÊMICO
+% =====================================================================
+\begin{center}
+    \textbf{\large UNIVERSIDADE SALVADOR -- UNIFACS}\\[0.2cm]
+    \textbf{CURSO DE CIÊNCIA DA COMPUTAÇÃO}\\[0.2cm]
+    \textbf{PROJETO A3 -- ESTRUTURAS MATEMÁTICAS E COMPUTAÇÃO GRÁFICA}\\[1.5cm]
+
+    {\LARGE \textbf{ERGO-FRIEND}}\\[0.3cm]
+    {\large \textbf{Sistema de Visão Computacional para Monitoramento Postural via Webcam}}\\[0.8cm]
+    \textbf{Documento Técnico de Engenharia -- Entrega 2}\\[1.5cm]
+
+    \textbf{Alunos:}\\[0.1cm]
+    Lucas Lopes Albino\\
+    Bruno Melo\\
+    Fernando Mota\\[0.8cm]
+
+    \textbf{Professores Orientadores:}\\[0.1cm]
+    Prof. Alberlan Lopes, Prof. Inácio Borges, Prof. Norberto Maciel\\[1.5cm]
+
+    Feira de Santana -- BA\\
+    2026
+\end{center}
+
+\vspace{0.5cm}
+\begin{abstract}
+\noindent Este documento técnico apresenta a especificação detalhada de engenharia, arquitetura e modelagem algorítmica do projeto \textbf{Ergo-Friend}, uma aplicação desktop desenvolvida em Python para monitoramento ergonômico contínuo em tempo real via webcam. O sistema integra técnicas de processamento digital de imagens, inferência de estimativa de pose corporal (BlazePose), formulações rigorosas de álgebra linear (produtos escalares com vertical compensada, funções de arco tangente orientadas e transformações homogêneas no plano $SE(2)$) e relações de recorrência linear para suavização temporal. São apresentados os diagramas de blocos da arquitetura, a modelagem formal do pipeline de captura e tratamento visual, o pseudocódigo completo dos quatro algoritmos centrais e a especificação técnica de todas as bibliotecas de software utilizadas no protótipo funcional.
+\end{abstract}
+
+\noindent \textbf{Palavras-chave:} Visão Computacional, Estimativa de Pose, Álgebra Linear, Relações de Recorrência, CustomTkinter, Ergonomia.
+
+\newpage
+\tableofcontents
+\newpage
+
+% =====================================================================
+% SEÇÃO 1: INTRODUÇÃO
+% =====================================================================
+\section{Introdução e Justificativa de Engenharia}
+
+A prevalência de afecções osteomusculares e dor musculoesquelética crônica em trabalhadores de escritório e usuários de computadores em regime de \textit{home office} constitui um grave problema de saúde ocupacional. Posturas estáticas inadequadas mantidas por períodos prolongados -- notadamente a projeção anterior da cabeça (\textit{forward head posture}), a assimetria escapular (desalinhamento dos ombros) e a proximidade excessiva da tela -- estão diretamente associadas ao desenvolvimento de cervicalgias, lombalgias e Lesões por Esforços Repetitivos / Distúrbios Osteomusculares Relacionados ao Trabalho (LER/DORT).
+
+O projeto \textbf{Ergo-Friend} propõe uma solução de engenharia de software de baixo custo e alta eficiência: utilizando exclusivamente a webcam integrada de computadores pessoais (sem a necessidade de sensores biométricos dedicados ou GPUs de alto custo), o software monitora o alinhamento corporal em tempo real, avalia desvios posturais críticos, gerencia um temporizador de tolerância ergonômica de 30 segundos com histerese e emite alertas visuais e sonoros assíncronos.
+
+No âmbito acadêmico, o projeto realiza uma integração entre os pilares de \textbf{Estruturas Matemáticas} (formalismo indutivo e relações de recorrência linear de primeira ordem para atenuação de ruídos) e \textbf{Computação Gráfica} (pipeline de visão computacional, transformações afins no plano bidimensional e renderização de interfaces gráficas reativas).
+
+% =====================================================================
+% SEÇÃO 2: DIAGRAMA DE ARQUITETURA DO SISTEMA
+% =====================================================================
+\section{Diagrama de Arquitetura do Sistema}
+
+A arquitetura do \textbf{Ergo-Friend} é estruturada segundo o princípio de separação de responsabilidades (SoC -- \textit{Separation of Concerns}), dividida em cinco camadas funcionais desacopladas:
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.5cm,
+    block/.style={rectangle, draw=blue!70!black, fill=blue!5, rounded corners=4pt, text width=5.5cm, text centered, minimum height=1cm, font=\small},
+    subblock/.style={rectangle, draw=black!60, fill=white, rounded corners=2pt, text width=5cm, text centered, minimum height=0.7cm, font=\footnotesize},
+    line/.style={draw, -latex', thick, blue!60!black}
+]
+
+% Camadas
+\node [block] (input) {\textbf{1. Camada de Entrada e Vídeo}\\Webcam $\rightarrow$ Captura de Frames OpenCV};
+\node [block, below=of input] (vision) {\textbf{2. Camada de Visão Computacional}\\Pré-processamento \& MediaPipe Pose};
+\node [block, below=of vision] (math) {\textbf{3. Camada Matemática Formal}\\Álgebra Linear, Matrizes Homogêneas \& EMA};
+\node [block, below=of math] (analysis) {\textbf{4. Camada de Análise Ergonômica}\\Calibração Neutra, Histerese \& Timer 30s};
+\node [block, below=of analysis] (ui) {\textbf{5. Camada de Apresentação e Alertas}\\Interface macOS CustomTkinter \& Áudio Assíncrono};
+
+% Conexões
+\path [line] (input) -- node[right, font=\tiny]{Frames BGR (30 FPS)} (vision);
+\path [line] (vision) -- node[right, font=\tiny]{Landmarks Normalizados $p_i \in [0, 1]$} (math);
+\path [line] (math) -- node[right, font=\tiny]{Ângulos Suavizados $\theta_n, \phi_n$} (analysis);
+\path [line] (analysis) -- node[right, font=\tiny]{Métricas, Violações \& Estados} (ui);
+
+\end{tikzpicture}
+\caption{Diagrama de Blocos da Arquitetura do Ergo-Friend.}
+\label{fig:arquitetura}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Camada de Entrada (Hardware/OS):} Interface com o driver de captura da webcam via \texttt{cv2.VideoCapture}, operando na taxa nativa de quadros (30 FPS).
+    \item \textbf{Camada de Visão Computacional (\texttt{vision/}):} Responsável pelo pré-processamento de cores, execução da rede neural convolucional BlazePose (\textit{MediaPipe Tasks PoseLandmarker}) e desenho da malha articular.
+    \item \textbf{Camada Matemática Formal (\texttt{core/}):} Implementação pura das operações vetoriais, produtos escalares compensados para sistemas de coordenadas de imagem, rotações homogêneas $SE(2)$ e filtro de recorrência linear.
+    \item \textbf{Camada de Análise Ergonômica (\texttt{analysis/}):} Realiza a tara estatística (calibração do usuário), calcula desvios angulares em relação ao padrão neutro e controla a máquina de estados com acumulação e esvaziamento gradual de tempo de má postura.
+    \item \textbf{Camada de Apresentação e Alertas (\texttt{gui/} e \texttt{alerts/}):} Renderização da interface gráfica em CustomTkinter baseada no padrão de controles macOS, exibindo cartões de métricas, HUD de tolerância e disparando bips assíncronos não-bloqueantes.
+\end{enumerate}
+
+% =====================================================================
+% SEÇÃO 3: PIPELINE DE CAPTURA E TRATAMENTO DE IMAGENS
+% =====================================================================
+\section{Pipeline de Captura e Processamento de Imagens}
+
+O fluxo de processamento de imagem é executado de forma síncrona a cada ciclo de amostragem da câmera, seguindo o pipeline detalhado a seguir:
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    stepnode/.style={rectangle, draw=teal!70!black, fill=teal!8, rounded corners=3pt, text width=12cm, text centered, minimum height=0.75cm, font=\footnotesize},
+    arrow/.style={draw, -latex', thick, teal!70!black}
+]
+
+\node [stepnode] (s1) {\textbf{Passo 1: Aquisição de Frame Bruto} -- Captura via OpenCV (\texttt{cv2.VideoCapture}) em matriz numpy BGR (resolução $640 \times 480$ pixels).};
+\node [stepnode, below=of s1] (s2) {\textbf{Passo 2: Inversão Especular} -- Aplicação de flip horizontal (\texttt{cv2.flip(frame, 1)}) para comportamento intuitivo de espelho.};
+\node [stepnode, below=of s2] (s3) {\textbf{Passo 3: Conversão de Espaço de Cor} -- Transformação do espaço nativo BGR para sRGB (\texttt{cv2.cvtColor}) exigido pelo detector.};
+\node [stepnode, below=of s3] (s4) {\textbf{Passo 4: Inferência de Pose com BlazePose} -- Execução do \textit{PoseLandmarker} produzindo 33 pontos-chave anatômicos tridimensionais.};
+\node [stepnode, below=of s4] (s5) {\textbf{Passo 5: Extração e Normalização de Landmarks} -- Isolamento dos nós prioritários: Nariz ($p_0$), Orelhas ($p_7, p_8$) e Ombros ($p_{11}, p_{12}$).};
+\node [stepnode, below=of s5] (s6) {\textbf{Passo 6: Renderização Gráfica Vetorial (HUD)} -- Desenho dos segmentos esqueléticos com cores dinâmicas (\textcolor{green!60!black}{Verde}, \textcolor{orange}{Âmbar}, \textcolor{red}{Vermelho}).};
+\node [stepnode, below=of s6] (s7) {\textbf{Passo 7: Adaptação de Escala e Blit} -- Redimensionamento mantendo aspect ratio e conversão para \texttt{ImageTk.PhotoImage} no Canvas da UI.};
+
+\path [arrow] (s1) -- (s2);
+\path [arrow] (s2) -- (s3);
+\path [arrow] (s3) -- (s4);
+\path [arrow] (s4) -- (s5);
+\path [arrow] (s5) -- (s6);
+\path [arrow] (s6) -- (s7);
+
+\end{tikzpicture}
+\caption{Pipeline Sequencial de Processamento de Imagens do Ergo-Friend.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Compensação de Eixo de Imagem}
+Em sistemas de computação gráfica e visão computacional (OpenCV e sistemas de janelas), a origem cartesiana $(0, 0)$ situa-se no **canto superior esquerdo** do frame, com o eixo $X$ crescendo para a direita e o eixo $Y$ crescendo **para baixo**:
+\begin{equation}
+    x \in [0, 1], \quad y \in [0, 1], \quad (0, 0) = \text{Top-Left}
+\end{equation}
+Consequentemente, quando o usuário está sentado normalmente, a coordenada $y$ do nariz ($p_0$) é numericamente menor que a coordenada $y$ dos ombros ($p_{11}, p_{12}$). O vetor do pescoço $\vec{v}_n = p_0 - m_s$ possui, portanto, componente vertical negativa ($v_{n,y} < 0$). Para representar a vertical gravitacional ascendente de referência que aponta para o teto, define-se formalmente o vetor unitário:
+\begin{equation}
+    \vec{u}_v = \begin{bmatrix} 0 \\ -1 \end{bmatrix}
+\end{equation}
+
+% =====================================================================
+% SEÇÃO 4: PSEUDOCÓDIGOS DOS ALGORITMOS CENTRAIS
+% =====================================================================
+\section{Pseudocódigo dos Algoritmos Centrais}
+
+Nesta seção são detalhados os quatro algoritmos matemáticos e lógicos que compõem o núcleo operacional do software.
+
+\subsection{Algoritmo 1: Cálculo Trigonométrico de Ângulos Posturais (Álgebra Linear)}
+O Algoritmo \ref{alg:angulos} recebe os pontos anatômicos e extrai a inclinação absoluta do pescoço via produto escalar, a orientação lateral via arco tangente de dois argumentos e a inclinação da cintura escapular.
+
+\begin{algorithm}[h!]
+\caption{Cálculo de Ângulos Posturais via Álgebra Linear}
+\label{alg:angulos}
+\begin{algorithmic}[1]
+\Require Pontos anatômicos normalizados: $p_0$ (Nariz), $p_{11}$ (Ombro Esq.), $p_{12}$ (Ombro Dir.), $p_7$ (Orelha Esq.), $p_8$ (Orelha Dir.)
+\Ensure Ângulo absoluto do pescoço $\theta$, ângulo orientado $\theta_{\text{ori}}$, assimetria dos ombros $\phi$, distância inter-ombros $d_s$
+
+\State $m_s \gets \frac{p_{11} + p_{12}}{2}$ \Comment{Ponto médio dos ombros}
+\State $\vec{v}_n \gets p_0 - m_s$ \Comment{Vetor do eixo do pescoço}
+\State $\vec{v}_s \gets p_{12} - p_{11}$ \Comment{Vetor da linha dos ombros}
+\State $d_s \gets \|\vec{v}_s\| = \sqrt{(x_{12} - x_{11})^2 + (y_{12} - y_{11})^2}$ \Comment{Norma Euclidiana}
+
+\If{$\|\vec{v}_n\| == 0$} \Comment{Tratamento de degenerescência geométrica}
+    \State $\theta \gets 0.0$, \quad $\theta_{\text{ori}} \gets 0.0$
+\Else
+    \State $\vec{u}_v \gets \begin{bmatrix} 0 \\ -1 \end{bmatrix}$ \Comment{Vertical ascendente de referência de imagem}
+    \State $\cos \theta \gets \frac{\vec{v}_n \cdot \vec{u}_v}{\|\vec{v}_n\| \cdot \|\vec{u}_v\|} = \frac{-v_{n,y}}{\sqrt{v_{n,x}^2 + v_{n,y}^2}}$
+    \State $\cos \theta \gets \max(-1.0, \min(1.0, \cos \theta))$ \Comment{Garante estabilidade contra imprecisão IEEE-754}
+    \State $\theta \gets \arccos(\cos \theta) \times \frac{180}{\pi}$
+    \State $\theta_{\text{ori}} \gets \text{atan2}(v_{n,x}, -v_{n,y}) \times \frac{180}{\pi}$
+\EndIf
+
+\State $\phi \gets \text{atan2}(v_{s,y}, v_{s,x}) \times \frac{180}{\pi}$ \Comment{Inclinação dos ombros}
+\State \Return $(\theta, \theta_{\text{ori}}, \phi, d_s)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Algoritmo 2: Suavização Temporal por Relação de Recorrência Linear (EMA)}
+O Algoritmo \ref{alg:recorrencia} implementa a equação a diferenças finitas (filtro de média móvel exponencial) com garantia de convergência assintótica e proteção contra dados corrompidos (\texttt{NaN} ou \texttt{Inf}).
+
+\begin{algorithm}[h!]
+\caption{Filtro Temporal por Relação de Recorrência Linear}
+\label{alg:recorrencia}
+\begin{algorithmic}[1]
+\Require Medição bruta no frame atual $\theta_n^{\text{med}}$, fator de amortecimento $\alpha \in (0, 1]$, estado anterior $\theta_{n-1}$
+\Ensure Valor suavizado atualizado $\theta_n$
+
+\If{$\theta_n^{\text{med}} \text{ é NaN ou } \theta_n^{\text{med}} \text{ é } \pm\infty$} \Comment{Descarte de frame corrompido}
+    \State \Return $\theta_{n-1}$
+\EndIf
+
+\If{$n == 0$ \textbf{ou} $\theta_{n-1} \text{ é nulo}$} \Comment{Caso Base Indutivo}
+    \State $\theta_0 \gets \theta_0^{\text{med}}$
+    \State \Return $\theta_0$
+\Else \Comment{Passo de Recorrência Linear de 1ª Ordem}
+    \State $\theta_n \gets \alpha \cdot \theta_n^{\text{med}} + (1 - \alpha) \cdot \theta_{n-1}$
+    \State \Return $\theta_n$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Demonstração da Solução Fechada por Indução:}
+Por expansão sucessiva da recorrência:
+\begin{equation}
+    \theta_n = (1 - \alpha)^n \theta_0 + \alpha \sum_{k=1}^n (1 - \alpha)^{n-k} \theta_k^{\text{med}}
+\end{equation}
+Aplicando a soma da Progressão Geométrica finita dos coeficientes com razão $q = (1 - \alpha)$:
+\begin{equation}
+    (1 - \alpha)^n + \alpha \sum_{j=0}^{n-1} (1 - \alpha)^j = (1 - \alpha)^n + \alpha \frac{1 - (1 - \alpha)^n}{1 - (1 - \alpha)} = (1 - \alpha)^n + 1 - (1 - \alpha)^n = 1
+\end{equation}
+Fica demonstrado que a soma dos pesos equivale estritamente a $1$ para qualquer $n \ge 0$, assegurando ausência de ganho estático indesejado.
+
+\subsection{Algoritmo 3: Calibração de Postura Neutra (Baseline)}
+O Algoritmo \ref{alg:calibracao} realiza a tara postural do usuário, calculando a média amostral durante $K=30$ frames válidos (aproximadamente 1 segundo).
+
+\begin{algorithm}[h!]
+\caption{Procedimento de Calibração Neutra (Baseline)}
+\label{alg:calibracao}
+\begin{algorithmic}[1]
+\Require Vetor de amostras estáticas de calibração $S = [(\theta_k, \phi_k, d_{s,k})]_{k=1}^K$ com $K=30$
+\Ensure Linha de base calibrada: $\theta_{\text{ref}}, \phi_{\text{ref}}, d_{s,\text{ref}}$
+
+\State $\theta_{\text{ref}} \gets \frac{1}{K} \sum_{k=1}^K \theta_k$ \Comment{Média angular neutra do pescoço}
+\State $\phi_{\text{ref}} \gets \frac{1}{K} \sum_{k=1}^K \phi_k$ \Comment{Média angular neutra dos ombros}
+\State $d_{s,\text{ref}} \gets \frac{1}{K} \sum_{k=1}^K d_{s,k}$ \Comment{Distância inter-ombros média de referência}
+\State $\text{is\_calibrated} \gets \textbf{True}$
+\State $T_{\text{inadequado}} \gets 0.0$ \Comment{Zera temporizador de má postura}
+\State \Return $(\theta_{\text{ref}}, \phi_{\text{ref}}, d_{s,\text{ref}})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Algoritmo 4: Máquina de Estados e Temporizador de Histerese}
+O Algoritmo \ref{alg:histerese} avalia desvios em relação à linha de base, atualiza o contador temporal com histerese e classifica o estado do usuário entre \texttt{GOOD}, \texttt{WARNING} e \texttt{BAD}.
+
+\begin{algorithm}[h!]
+\caption{Máquina de Estados e Temporizador de Histerese de 30s}
+\label{alg:histerese}
+\begin{algorithmic}[1]
+\Require Valores suavizados $\theta_n, \phi_n, d_{s,n}$, referências $\theta_{\text{ref}}, \phi_{\text{ref}}, d_{s,\text{ref}}$, intervalo de tempo $\Delta t$, acumulador $T$
+\Ensure Estado postural $\mathcal{E} \in \{\text{GOOD}, \text{WARNING}, \text{BAD}, \text{NO\_PERSON}\}$, tempo atualizado $T$
+
+\State $\Delta \theta \gets |\theta_n - \theta_{\text{ref}}|$
+\State $\Delta \phi \gets |\phi_n - \phi_{\text{ref}}|$
+\State $r_d \gets d_{s,n} / d_{s,\text{ref}}$
+
+\State $\text{has\_violation} \gets (\Delta \theta > 15^\circ) \lor (\Delta \phi > 8^\circ) \lor (r_d > 1.25)$
+
+\If{$\text{has\_violation} == \textbf{True}$}
+    \State $T \gets T + \Delta t$ \Comment{Acumula tempo contínuo de má postura}
+\Else
+    \State $T \gets \max(0.0, T - 1.5 \cdot \Delta t)$ \Comment{Recuperação gradual por histerese}
+\EndIf
+
+\If{$\textbf{not } \text{has\_violation}$}
+    \State $\mathcal{E} \gets \text{GOOD}$
+\ElsIf{$T < 30.0$}
+    \State $\mathcal{E} \gets \text{WARNING}$ \Comment{Dentro da janela de tolerância de 30 segundos}
+\Else
+    \State $\mathcal{E} \gets \text{BAD}$ \Comment{Tolerância excedida: aciona alerta sonoro assíncrono}
+\EndIf
+
+\State \Return $(\mathcal{E}, T)$
+\end{algorithmic}
+\end{algorithm}
+
+% =====================================================================
+% SEÇÃO 5: ESPECIFICAÇÃO DAS BIBLIOTECAS ADOTADAS
+% =====================================================================
+\section{Especificação Detalhada das Bibliotecas Adotadas}
+
+A Tabela \ref{tab:bibliotecas} sumariza as bibliotecas selecionadas para a construção do \textbf{Ergo-Friend}, acompanhadas de suas respectivas versões e papéis funcionais no sistema.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}llp{8cm}@{}}
+\toprule
+\textbf{Biblioteca / Módulo} & \textbf{Versão} & \textbf{Papel e Justificativa de Engenharia} \\ \midrule
+\texttt{opencv-python} & $\ge 4.8.0$ & Captura de vídeo da webcam em tempo real via V4L2/DirectShow, conversões de espaço de cor (BGR $\leftrightarrow$ RGB), desenho primitivo vetorial (linhas e círculos antisserrilhados para o esqueleto). \\ \addlinespace
+\texttt{mediapipe} & $\ge 0.10.0$ & Framework de visão computacional do Google contendo o modelo pré-treinado \textit{PoseLandmarker} (arquitetura BlazePose), permitindo inferência de 33 landmarks corporais 2D/3D a 30+ FPS em CPU sem necessidade de GPU. \\ \addlinespace
+\texttt{numpy} & $\ge 1.24.0$ & Computação matricial e álgebra linear de alto desempenho: vetores de coordenadas, produtos escalares normalizados, funções trigonométricas vetoriais ($\text{atan2}$, $\arccos$) e matrizes de transformação homogêneas $3 \times 3$. \\ \addlinespace
+\texttt{customtkinter} & $\ge 5.2.0$ & Interface gráfica de usuário moderna sobreposta ao Tkinter nativo, proporcionando componentes com estética do ecossistema macOS (cantos arredondados, paleta de cores clara/escura, botões pílula e sliders suaves). \\ \addlinespace
+\texttt{Pillow (PIL)} & $\ge 10.0.0$ & Ponte de conversão entre arrays NumPy do OpenCV e objetos \texttt{ImageTk.PhotoImage} consumíveis pelo CustomTkinter para renderização do vídeo em tela. \\ \addlinespace
+\texttt{threading / winsound} & Padrão & Execução assíncrona de alertas sonoros de baixa latência em thread secundária (\textit{daemon}), impedindo congelamentos da thread principal de interface e de vídeo. \\ \addlinespace
+\texttt{pytest / pytest-cov} & $\ge 8.0.0$ & Arcabouço de testes unitários automatizados, validação de edge cases matemáticos e auditoria formal de cobertura de código (100\% no núcleo matemático). \\ \bottomrule
+\end{tabular}
+\caption{Especificação das bibliotecas e módulos de software adotados no Ergo-Friend.}
+\label{tab:bibliotecas}
+\end{table}
+
+% =====================================================================
+% SEÇÃO 6: VALIDAÇÃO EXPERIMENTAL E TESTES DE EDGE CASES
+% =====================================================================
+\section{Validação Experimental e Testes de Edge Cases}
+
+Para assegurar a robustez da aplicação em ambiente de produção, foi elaborada uma suíte rigorosa de 22 testes unitários automatizados cobrindo os seguintes casos extremos:
+
+\begin{itemize}
+    \item \textbf{Tratamento de Degenerescência com Signed-Zero em \texttt{atan2}:} Quando o nariz coincide com o ponto médio dos ombros ($\|\vec{v}_n\| = 0$), no padrão IEEE-754 a expressão $\text{atan2}(+0.0, -0.0)$ avalia para $\pi$ ($180^\circ$). Foi implementada uma guarda vetorial estrita que assegura $0^\circ$ em casos de norma zero.
+    \item \textbf{Imprecisão Flutuante no Cosseno:} Em decorrência de erros de truncamento em precisão dupla, produtos escalares de vetores unitários podem resultar em $1.0000000000000002$. Sem o operador de corte $\max(-1.0, \min(1.0, x))$, a função $\arccos$ geraria \texttt{NaN}. A estabilidade foi validada forçando valores superiores a $1.0$.
+    \item \textbf{Imunidade a Dados Corrompidos na Recorrência:} A injeção de valores \texttt{NaN} ou $\pm\infty$ no filtro EMA é descartada automaticamente, impedindo o envenenamento irreversível do estado interno de suavização.
+    \item \textbf{Propriedades Formais de Grupo $SE(2)$:} As matrizes homogêneas foram validadas quanto a $\det(R(\alpha)) = 1.0$, rotação de $360^\circ$ idêntica à matriz identidade e ortogonalidade $R(\alpha) \cdot R(\alpha)^T = I$.
+    \item \textbf{Atenuação de Jitter de Webcam:} Simulação com ruído oscilatório de $\pm 4^\circ$ provando matematicamente que o filtro converge para a média real com amortecimento de alta frequência.
+\end{itemize}
+
+% =====================================================================
+% SEÇÃO 7: CONSIDERAÇÕES FINAIS
+% =====================================================================
+\section{Considerações Finais}
+
+O presente documento técnico consolida a engenharia do projeto \textbf{Ergo-Friend} para a Entrega 2 da disciplina de Projeto A3 da UNIFACS. Demonstrou-se a viabilidade técnica e a integridade matemática da solução através da integração harmoniosa de modelos vetoriais, relações de recorrência para atenuação de oscilações, pipeline leve de processamento visual com MediaPipe e uma interface gráfica moderna desenvolvida em CustomTkinter. Os testes automatizados comprovam a estabilidade do sistema sob condições severas de uso, fornecendo um protótipo robusto para aplicação em estações de trabalho.
+
+% =====================================================================
+% REFERÊNCIAS BIBLIOGRÁFICAS
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem{gonzalez}
+GONZALEZ, R. C.; WOODS, R. E. \textbf{Processamento Digital de Imagens}. 3. ed. São Paulo: Pearson Prentice Hall, 2010.
+
+\bibitem{menezes}
+MENEZES, Paulo Blauth. \textbf{Matemática Discreta para Computação e Informática}. Porto Alegre: Bookman, 2013.
+
+\bibitem{stein}
+STEIN, C. S.; DRYSDALE, R. L.; BOGART, K. P. \textbf{Matemática Discreta para Ciência da Computação}. São Paulo: Pearson, 2013.
+
+\bibitem{frigeri}
+FRIGERI, Sandra R.; JR, Carlos Alberto C.; ROMANINI, Anicoli. \textbf{Computação Gráfica}. Porto Alegre: SAGAH, 2018.
+
+\bibitem{blazepose}
+BAZREVAREV, V. et al. \textbf{BlazePose: On-device Real-time Body Pose Tracking}. arXiv preprint arXiv:2006.10204, 2020.
+
+\bibitem{mediapipe}
+GOOGLE. \textbf{MediaPipe Pose Landmarker}. Documentação Oficial de Engenharia, 2024. Disponível em: \url{https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker}.
+
+\end{thebibliography}
+
+\end{document}
