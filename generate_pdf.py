@@ -98,8 +98,8 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
         fontSize=10.5,
         leading=14,
         textColor=colors.HexColor("#1A3A5A"),
-        spaceBefore=8,
-        spaceAfter=4,
+        spaceBefore=14,
+        spaceAfter=8,
     )
 
     body_style = ParagraphStyle(
@@ -117,15 +117,15 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
         'CodeStyle',
         parent=styles['Code'],
         fontName='Courier',
-        fontSize=8,
+        fontSize=7.8,
         leading=10.5,
         textColor=colors.HexColor("#1E1E1E"),
         backColor=colors.HexColor("#F5F6F8"),
         borderColor=colors.HexColor("#D8DCE3"),
         borderWidth=0.5,
-        borderPadding=6,
-        spaceBefore=4,
-        spaceAfter=6,
+        borderPadding=8,
+        spaceBefore=6,
+        spaceAfter=12,
     )
 
     story = []
@@ -279,6 +279,7 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0A2540"), spaceAfter=8))
 
     story.append(Paragraph("4.1. Algoritmo 1: Cálculo Trigonométrico de Ângulos (Álgebra Linear)", h2_style))
+    story.append(Spacer(1, 6))
     code_alg1 = """ALGORITMO: CalcularAngulosPosturais(p0, p7, p8, p11, p12)
 ENTRADA: Landmarks normalizados [0, 1] de nariz, orelhas e ombros
 SAÍDA: Ângulo do pescoço (theta), inclinação de ombros (phi), distância (d_s)
@@ -292,15 +293,17 @@ SAÍDA: Ângulo do pescoço (theta), inclinação de ombros (phi), distância (d
 7. SENÃO:
 8.    u_v <- [0.0, -1.0]^T                     // Vetor unitário vertical ascendente
 9.    cos_theta <- (v_n . u_v) / ||v_n||
-10.   cos_theta <- max(-1.0, min(1.0, cos_theta)) // Proteção contra overflow float IEEE-754
+10.   cos_theta <- max(-1.0, min(1.0, cos_theta)) // Proteção float IEEE-754
 11.   theta <- arccos(cos_theta) * (180 / PI)
 12.   theta_ori <- atan2(v_n.x, -v_n.y) * (180 / PI)
 13. FIM SE
 14. phi <- atan2(v_s.y, v_s.x) * (180 / PI)     // Assimetria horizontal dos ombros
 15. RETORNAR (theta, theta_ori, phi, d_s)"""
     story.append(Paragraph(code_alg1.replace('\n', '<br/>').replace(' ', '&nbsp;'), code_style))
+    story.append(Spacer(1, 10))
 
     story.append(Paragraph("4.2. Algoritmo 2: Suavização por Relação de Recorrência Linear (Filtro EMA)", h2_style))
+    story.append(Spacer(1, 6))
     code_alg2 = """ALGORITMO: AtualizarFiltroRecorrencia(theta_medido, theta_anterior, alpha)
 ENTRADA: Valor angular medido theta_medido, estado anterior theta_anterior, fator alpha in (0, 1]
 SAÍDA: Valor angular suavizado theta_n
@@ -316,8 +319,10 @@ SAÍDA: Valor angular suavizado theta_n
 9.    RETORNAR theta_n
 10. FIM SE"""
     story.append(Paragraph(code_alg2.replace('\n', '<br/>').replace(' ', '&nbsp;'), code_style))
+    story.append(Spacer(1, 10))
 
     story.append(Paragraph("4.3. Algoritmo 3: Procedimento de Calibração Neutra (Baseline / Tara)", h2_style))
+    story.append(Spacer(1, 6))
     code_alg3 = """ALGORITMO: CalibrarPosturaNeutra(amostras, K=30)
 ENTRADA: Conjunto de K amostras estáticas [(theta_k, phi_k, d_k)] coletadas com usuário ereto
 SAÍDA: Linha de base de referência (theta_ref, phi_ref, d_ref)
@@ -329,8 +334,10 @@ SAÍDA: Linha de base de referência (theta_ref, phi_ref, d_ref)
 5. timer_ma_postura <- 0.0                     // Reseta temporizador de tolerância
 6. RETORNAR (theta_ref, phi_ref, d_ref)"""
     story.append(Paragraph(code_alg3.replace('\n', '<br/>').replace(' ', '&nbsp;'), code_style))
+    story.append(Spacer(1, 10))
 
     story.append(Paragraph("4.4. Algoritmo 4: Máquina de Estados e Temporizador com Histerese de 30s", h2_style))
+    story.append(Spacer(1, 6))
     code_alg4 = """ALGORITMO: AnalisarPosturaComHisterese(theta, phi, d, dt, T_acumulado, T_limite=30.0)
 ENTRADA: Ângulos suavizados, referências de baseline, delta de tempo dt, tempo acumulado T
 SAÍDA: Estado postural (GOOD, WARNING, BAD), tempo acumulado atualizado T
@@ -353,6 +360,7 @@ SAÍDA: Estado postural (GOOD, WARNING, BAD), tempo acumulado atualizado T
 16. FIM SE
 17. RETORNAR (estado, T_acumulado)"""
     story.append(Paragraph(code_alg4.replace('\n', '<br/>').replace(' ', '&nbsp;'), code_style))
+    story.append(Spacer(1, 10))
     story.append(PageBreak())
 
     # =========================================================================
