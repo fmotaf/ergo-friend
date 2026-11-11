@@ -48,9 +48,9 @@
     \textbf{Documento Técnico de Engenharia -- Entrega 2}\\[1.5cm]
 
     \textbf{Alunos:}\\[0.1cm]
-    Lucas Lopes Albino\\
     Bruno Melo\\
-    Fernando Mota\\[0.8cm]
+    Fernando Mota\\
+    Lucas Lopes Albino\\[0.8cm]
 
     \textbf{Professores Orientadores:}\\[0.1cm]
     Prof. Alberlan Lopes, Prof. Inácio Borges, Prof. Norberto Maciel\\[1.5cm]
@@ -158,15 +158,20 @@ O fluxo de processamento de imagem é executado de forma síncrona a cada ciclo 
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{Compensação de Eixo de Imagem}
-Em sistemas de computação gráfica e visão computacional (OpenCV e sistemas de janelas), a origem cartesiana $(0, 0)$ situa-se no **canto superior esquerdo** do frame, com o eixo $X$ crescendo para a direita e o eixo $Y$ crescendo **para baixo**:
+\subsection{Compensação de Eixo de Imagem e Vetor de Referência}
+Em sistemas de computação gráfica e visão computacional (OpenCV e sistemas de janelas), a origem cartesiana $(0, 0)$ situa-se no \textbf{canto superior esquerdo} do frame, com o eixo $X$ crescendo para a direita e o eixo $Y$ crescendo \textbf{para baixo}:
 \begin{equation}
     x \in [0, 1], \quad y \in [0, 1], \quad (0, 0) = \text{Top-Left}
 \end{equation}
-Consequentemente, quando o usuário está sentado normalmente, a coordenada $y$ do nariz ($p_0$) é numericamente menor que a coordenada $y$ dos ombros ($p_{11}, p_{12}$). O vetor do pescoço $\vec{v}_n = p_0 - m_s$ possui, portanto, componente vertical negativa ($v_{n,y} < 0$). Para representar a vertical gravitacional ascendente de referência que aponta para o teto, define-se formalmente o vetor unitário:
+Na convenção usual de imagens, a vertical descendente é descrita pelo vetor unitário:
+\begin{equation}
+    \vec{u}_v^{\text{desc}} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+\end{equation}
+No entanto, ao analisar a inclinação do pescoço, o vetor anatômico aponta da cintura escapular em direção à cabeça ($\vec{v}_n = p_0 - m_s$). Como o nariz localiza-se acima dos ombros na postura ereta, temos $y_0 < y_{ms}$ e, portanto, a componente vertical de $\vec{v}_n$ é negativa ($v_{n,y} < 0$). Para alinhar o referencial gravitacional ascendente (em direção ao topo), adota-se o vetor unitário vertical:
 \begin{equation}
     \vec{u}_v = \begin{bmatrix} 0 \\ -1 \end{bmatrix}
 \end{equation}
+Dessa forma, o produto escalar $\vec{v}_n \cdot \vec{u}_v = -v_{n,y} > 0$ produz ângulo $\theta = 0^\circ$ quando a cabeça está perfeitamente ereta, proporcionando uma correspondência trigonométrica direta e intuitiva no cálculo de desvios posturais.
 
 % =====================================================================
 % SEÇÃO 4: PSEUDOCÓDIGOS DOS ALGORITMOS CENTRAIS
@@ -343,25 +348,37 @@ O presente documento técnico consolida a engenharia do projeto \textbf{Ergo-Fri
 % =====================================================================
 % REFERÊNCIAS BIBLIOGRÁFICAS
 % =====================================================================
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 
-\bibitem{gonzalez}
-GONZALEZ, R. C.; WOODS, R. E. \textbf{Processamento Digital de Imagens}. 3. ed. São Paulo: Pearson Prentice Hall, 2010.
+\bibitem{anton}
+ANTON, Howard; RORRES, Chris. \textbf{Álgebra Linear com Aplicações}. 10. ed. Porto Alegre: Bookman, 2012.
 
-\bibitem{menezes}
-MENEZES, Paulo Blauth. \textbf{Matemática Discreta para Computação e Informática}. Porto Alegre: Bookman, 2013.
+\bibitem{blazepose}
+BAZREVAREV, Valentin et al. \textbf{BlazePose: On-device Real-time Body Pose Tracking}. In: \textit{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops}, 2020. arXiv:2006.10204.
 
-\bibitem{stein}
-STEIN, C. S.; DRYSDALE, R. L.; BOGART, K. P. \textbf{Matemática Discreta para Ciência da Computação}. São Paulo: Pearson, 2013.
+\bibitem{brasil_saude}
+BRASIL. Ministério da Saúde. Secretaria de Atenção à Saúde. \textbf{Dor relacionada ao trabalho: lesões por esforços repetitivos (LER) / distúrbios osteomusculares relacionados ao trabalho (DORT)}. Brasília: Ministério da Saúde, 2012.
+
+\bibitem{dul}
+DUL, Jan; WEERDMEESTER, Bernard. \textbf{Ergonomia Prática}. 3. ed. São Paulo: Edgard Blücher, 2012.
 
 \bibitem{frigeri}
 FRIGERI, Sandra R.; JR, Carlos Alberto C.; ROMANINI, Anicoli. \textbf{Computação Gráfica}. Porto Alegre: SAGAH, 2018.
 
-\bibitem{blazepose}
-BAZREVAREV, V. et al. \textbf{BlazePose: On-device Real-time Body Pose Tracking}. arXiv preprint arXiv:2006.10204, 2020.
+\bibitem{gonzalez}
+GONZALEZ, Rafael C.; WOODS, Richard E. \textbf{Processamento Digital de Imagens}. 3. ed. São Paulo: Pearson Prentice Hall, 2010.
 
 \bibitem{mediapipe}
-GOOGLE. \textbf{MediaPipe Pose Landmarker}. Documentação Oficial de Engenharia, 2024. Disponível em: \url{https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker}.
+GOOGLE. \textbf{MediaPipe Pose Landmarker: Developer Documentation}. Google AI Edge, 2024. Disponível em: \url{https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker}. Acesso em: 11 nov. 2026.
+
+\bibitem{lugaresi}
+LUGARESI, Camillo et al. \textbf{MediaPipe: A Framework for Building Perception Pipelines}. arXiv preprint arXiv:1906.08172, 2019.
+
+\bibitem{menezes}
+MENEZES, Paulo Blauth. \textbf{Matemática Discreta para Computação e Informática}. 4. ed. Porto Alegre: Bookman, 2013.
+
+\bibitem{stein}
+STEIN, Clifford S.; DRYSDALE, Robert L.; BOGART, Kenneth P. \textbf{Matemática Discreta para Ciência da Computação}. São Paulo: Pearson, 2013.
 
 \end{thebibliography}
 

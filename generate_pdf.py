@@ -147,7 +147,7 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
     story.append(Spacer(1, 90))
 
     story.append(Paragraph("<b>Equipe de Alunos:</b>", subtitle_style))
-    story.append(Paragraph("Lucas Lopes Albino<br/>Bruno Melo<br/>Fernando Mota", subtitle_style))
+    story.append(Paragraph("Bruno Melo<br/>Fernando Mota<br/>Lucas Lopes Albino", subtitle_style))
     story.append(Spacer(1, 20))
 
     story.append(Paragraph("<b>Professores Orientadores:</b>", subtitle_style))
@@ -245,7 +245,7 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
         [Paragraph("<b>Etapa</b>", body_style), Paragraph("<b>Operação</b>", body_style), Paragraph("<b>Fundamentação Técnica e Justificativa</b>", body_style)],
         [Paragraph("1", body_style), Paragraph("Aquisição do Frame", body_style), Paragraph("Captura de matriz bidimensional (640x480) via <code>cv2.VideoCapture</code>.", body_style)],
         [Paragraph("2", body_style), Paragraph("Flip Horizontal", body_style), Paragraph("Espelhamento (<code>cv2.flip(frame, 1)</code>) para comportamento de espelho natural para o usuário.", body_style)],
-        [Paragraph("3", body_style), Paragraph("Conversão BGR $\\to$ RGB", body_style), Paragraph("Adequação do padrão OpenCV (BGR) para o padrão de cores sRGB do modelo convolucional.", body_style)],
+        [Paragraph("3", body_style), Paragraph("Conversão BGR &rarr; sRGB", body_style), Paragraph("Adequação do padrão OpenCV (BGR) para o padrão de cores sRGB do modelo convolucional.", body_style)],
         [Paragraph("4", body_style), Paragraph("Inferência BlazePose", body_style), Paragraph("Execução do <code>PoseLandmarker</code> extraindo 33 pontos-chave com topologia articular.", body_style)],
         [Paragraph("5", body_style), Paragraph("Extração de Landmarks", body_style), Paragraph("Isolamento dos nós essenciais: Nariz (0), Orelhas (7, 8), Ombros (11, 12).", body_style)],
         [Paragraph("6", body_style), Paragraph("Overlay Esquelético (HUD)", body_style), Paragraph("Desenho vetorial de retas e círculos com antialiasing e cor dinâmica (Verde/Âmbar/Vermelho).", body_style)],
@@ -262,10 +262,12 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
     story.append(Spacer(1, 10))
 
     p_eixo = (
-        "<b>Compensação Cartesiana do Eixo de Imagem:</b> Na convenção de computação gráfica, o eixo Y aponta para baixo. "
-        "Logo, o nariz possui coordenada Y numericamente menor que os ombros ($y_0 < y_{ms}$), gerando vetor com componente $v_{n,y} < 0$. "
-        "Para que o produto escalar opere de acordo com a vertical gravitacional ascendente (em direção ao teto), define-se o vetor de referência "
-        "<b>u_v = [0, -1]^T</b>."
+        "<b>Compensação Cartesiana e Vetor de Referência:</b> Na convenção usual de telas e imagens, o eixo Y aponta para baixo, "
+        "sendo a vertical descendente descrita pelo vetor unitário <b>u<sub>v</sub><sup>desc</sup> = (0, 1)<sup>T</sup></b>. "
+        "No cálculo ergonômico, considerando o vetor do pescoço apontando dos ombros ao nariz (direção ascendente v<sub>n</sub> = p<sub>0</sub> - m<sub>s</sub>), "
+        "a coordenada vertical do nariz é menor que a dos ombros (y<sub>nariz</sub> &lt; y<sub>ombros</sub>), gerando componente vertical negativa (v<sub>n,y</sub> &lt; 0). "
+        "Para obter correspondência trigonométrica direta, adota-se o vetor unitário vertical ascendente <b>u<sub>v</sub> = (0, -1)<sup>T</sup></b>, "
+        "assegurando que o produto escalar v<sub>n</sub> &middot; u<sub>v</sub> resulte em &theta; = 0.0&deg; quando a cabeça está perfeitamente ereta."
     )
     story.append(Paragraph(p_eixo, body_style))
     story.append(PageBreak())
@@ -412,12 +414,16 @@ SAÍDA: Estado postural (GOOD, WARNING, BAD), tempo acumulado atualizado T
     story.append(Paragraph("Referências Bibliográficas", h1_style))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0A2540"), spaceAfter=8))
     refs = [
-        "1. GONZALEZ, R. C.; WOODS, R. E. <b>Processamento Digital de Imagens</b>. 3. ed. São Paulo: Pearson Prentice Hall, 2010.",
-        "2. MENEZES, Paulo Blauth. <b>Matemática Discreta para Computação e Informática</b>. Porto Alegre: Bookman, 2013.",
-        "3. STEIN, C. S.; DRYSDALE, R. L.; BOGART, K. P. <b>Matemática Discreta para Ciência da Computação</b>. São Paulo: Pearson, 2013.",
-        "4. FRIGERI, Sandra R.; JR, Carlos Alberto C.; ROMANINI, Anicoli. <b>Computação Gráfica</b>. Porto Alegre: SAGAH, 2018.",
-        "5. BAZREVAREV, V. et al. <b>BlazePose: On-device Real-time Body Pose Tracking</b>. arXiv preprint arXiv:2006.10204, 2020.",
-        "6. GOOGLE. <b>MediaPipe Pose Landmarker</b>. Documentação Oficial de Engenharia, 2024.",
+        "1. ANTON, Howard; RORRES, Chris. <b>Álgebra Linear com Aplicações</b>. 10. ed. Porto Alegre: Bookman, 2012.",
+        "2. BAZREVAREV, Valentin et al. <b>BlazePose: On-device Real-time Body Pose Tracking</b>. In: <i>IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops</i>, 2020. arXiv:2006.10204.",
+        "3. BRASIL. Ministério da Saúde. Secretaria de Atenção à Saúde. <b>Dor relacionada ao trabalho: lesões por esforços repetitivos (LER) / distúrbios osteomusculares relacionados ao trabalho (DORT)</b>. Brasília: Ministério da Saúde, 2012.",
+        "4. DUL, Jan; WEERDMEESTER, Bernard. <b>Ergonomia Prática</b>. 3. ed. São Paulo: Edgard Blücher, 2012.",
+        "5. FRIGERI, Sandra R.; JR, Carlos Alberto C.; ROMANINI, Anicoli. <b>Computação Gráfica</b>. Porto Alegre: SAGAH, 2018.",
+        "6. GONZALEZ, Rafael C.; WOODS, Richard E. <b>Processamento Digital de Imagens</b>. 3. ed. São Paulo: Pearson Prentice Hall, 2010.",
+        "7. GOOGLE. <b>MediaPipe Pose Landmarker: Developer Documentation</b>. Google AI Edge, 2024. Disponível em: https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker.",
+        "8. LUGARESI, Camillo et al. <b>MediaPipe: A Framework for Building Perception Pipelines</b>. arXiv preprint arXiv:1906.08172, 2019.",
+        "9. MENEZES, Paulo Blauth. <b>Matemática Discreta para Computação e Informática</b>. 4. ed. Porto Alegre: Bookman, 2013.",
+        "10. STEIN, Clifford S.; DRYSDALE, Robert L.; BOGART, Kenneth P. <b>Matemática Discreta para Ciência da Computação</b>. São Paulo: Pearson, 2013.",
     ]
     for r in refs:
         story.append(Paragraph(r, body_style))

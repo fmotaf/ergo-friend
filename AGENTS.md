@@ -16,3 +16,4 @@
 3. **Validação de Tarefas**:
    - Sempre executar e verificar os testes unitários (`pytest`) antes de finalizar qualquer entrega.
    - Garantir que todos os arquivos gerados ou modificados estejam consistentes.
+
