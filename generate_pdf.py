@@ -428,3 +428,4 @@ SAÍDA: Estado postural (GOOD, WARNING, BAD), tempo acumulado atualizado T
 
 if __name__ == "__main__":
     build_pdf()
+
