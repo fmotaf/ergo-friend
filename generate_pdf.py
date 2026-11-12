@@ -87,8 +87,9 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
         fontSize=13,
         leading=17,
         textColor=colors.HexColor("#0A2540"),
-        spaceBefore=12,
+        spaceBefore=14,
         spaceAfter=6,
+        keepWithNext=True,
     )
 
     h2_style = ParagraphStyle(
@@ -100,6 +101,7 @@ def build_pdf(filename="RelatorioTecnico_Entrega2.pdf"):
         textColor=colors.HexColor("#1A3A5A"),
         spaceBefore=14,
         spaceAfter=8,
+        keepWithNext=True,
     )
 
     body_style = ParagraphStyle(
@@ -360,8 +362,7 @@ SAÍDA: Estado postural (GOOD, WARNING, BAD), tempo acumulado atualizado T
 16. FIM SE
 17. RETORNAR (estado, T_acumulado)"""
     story.append(Paragraph(code_alg4.replace('\n', '<br/>').replace(' ', '&nbsp;'), code_style))
-    story.append(Spacer(1, 10))
-    story.append(PageBreak())
+    story.append(Spacer(1, 14))
 
     # =========================================================================
     # 5. ESPECIFICAÇÃO DAS BIBLIOTECAS ADOTADAS
