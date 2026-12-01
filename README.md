@@ -35,7 +35,16 @@ O **Ergo-Friend** utiliza a webcam integrada ou USB para monitorar em tempo real
 - Python 3.10, 3.11 ou 3.12 instalado.
 - Webcam conectada.
 
-### Instalação
+### Instalação Rápida (Executável Windows)
+
+Para usuários no Windows 10/11 (64-bit) que desejam apenas instalar e usar o aplicativo sem configurar Python:
+
+1. Acesse a aba **[Releases](https://github.com/fmotaf/ergo-friend/releases)** do repositório e baixe **`ErgoFriend-Setup.exe`**.
+2. Execute o instalador (não exige privilégios de administrador e já inclui o modelo MediaPipe para uso offline).
+
+> **Aviso do Windows SmartScreen:** Por ser um projeto acadêmico open-source sem certificado digital comercial (Code Signing), o Windows pode exibir a mensagem *"O Windows protegeu o computador — Fornecedor desconhecido"*. Esse alerta indica apenas ausência de certificado pago, não malware. Clique em **Mais informações → Executar assim mesmo** para prosseguir.
+
+### Instalação (Ambiente de Desenvolvimento Python)
 
 1. Clone ou acesse o repositório:
 ```bash

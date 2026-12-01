@@ -78,4 +78,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ## Instalação (Windows 10/11 64-bit)
+            1. Baixe e execute **`ErgoFriend-Setup.exe`** na seção **Assets** abaixo.
+            2. O instalador funciona sem privilégios de administrador e inclui o modelo MediaPipe para uso 100% offline.
+
+            > **Nota sobre o Windows SmartScreen:** Por ser um projeto acadêmico open-source sem certificado comercial pago (Code Signing), o Windows pode exibir a tela *"O Windows protegeu o computador — Fornecedor desconhecido"*. Isso é um aviso padrão de reputação, não uma detecção de malware. Basta clicar em **Mais informações → Executar assim mesmo**.
           files: dist/ErgoFriend-Setup.exe
