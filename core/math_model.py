@@ -120,30 +120,49 @@ def calculate_neck_angle(nose: Point2D, left_shoulder: Point2D, right_shoulder: 
     return abs_angle, oriented_angle
 
 
+def _horizontal_line_inclination(p1: Point2D, p2: Point2D) -> float:
+    """Calcula o ângulo de inclinação de um segmento horizontal em [-90, 90] graus.
+
+    Garante que o vetor direcionado aponte sempre no sentido positivo do eixo X
+    (v_x >= 0), eliminando a descontinuidade de ±180° do atan2 quando o usuário
+    está de frente para a webcam (onde o lado direito anatômico possui menor x
+    que o lado esquerdo anatômico, resultando em v_x < 0).
+    """
+    v = vector_between(p1, p2)
+    if v[0] == 0.0 and v[1] == 0.0:
+        return 0.0
+    if v[0] < 0.0:
+        v = -v
+    angle = float(np.degrees(np.arctan2(v[1], v[0])))
+    # Normaliza -0.0 (IEEE-754) para 0.0 positivo
+    return 0.0 if angle == 0.0 else angle
+
+
 def calculate_shoulder_inclination(left_shoulder: Point2D, right_shoulder: Point2D) -> float:
     """Calcula o ângulo de inclinação da linha dos ombros em relação à horizontal.
 
     Fórmula:
-        v_s = p12 - p11  (ombro direito - ombro esquerdo)
-        phi = atan2(v_s,y, v_s,x)
+        v_s = p12 - p11  (canonizado com v_s,x >= 0 para visão frontal/espelhada)
+        phi = atan2(v_s,y, v_s,x)  em [-90°, +90°]
 
     Retorna:
-        Ângulo em graus. Próximo de 0 indica alinhamento simétrico horizontal.
+        Ângulo em graus no intervalo [-90, 90]. Próximo de 0 indica alinhamento
+        simétrico horizontal, sem descontinuidade em ±180°.
     """
-    v_s = vector_between(left_shoulder, right_shoulder)
-    phi = float(np.degrees(np.arctan2(v_s[1], v_s[0])))
-    return phi
+    return _horizontal_line_inclination(left_shoulder, right_shoulder)
 
 
 def calculate_head_tilt(left_ear: Point2D, right_ear: Point2D) -> float:
     """Calcula a inclinação lateral da cabeça (linha das orelhas vs horizontal).
 
     Fórmula:
-        v_e = p8 - p7
-        gamma = atan2(v_e,y, v_e,x)
+        v_e = p8 - p7  (canonizado com v_e,x >= 0 para visão frontal/espelhada)
+        gamma = atan2(v_e,y, v_e,x)  em [-90°, +90°]
+
+    Retorna:
+        Ângulo em graus no intervalo [-90, 90]. Próximo de 0 indica cabeça nivelada.
     """
-    v_e = vector_between(left_ear, right_ear)
-    return float(np.degrees(np.arctan2(v_e[1], v_e[0])))
+    return _horizontal_line_inclination(left_ear, right_ear)
 
 
 def calculate_inter_shoulder_distance(left_shoulder: Point2D, right_shoulder: Point2D) -> float:
