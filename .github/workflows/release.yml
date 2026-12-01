@@ -33,29 +33,47 @@ jobs:
         run: |
           pytest -v tests
 
-      - name: Gerar executável e pacote Release (.zip)
+      - name: Gerar executável e pacote portátil (.zip)
         run: |
           python build_exe.py
+
+      - name: Compilar instalador Windows (ErgoFriend-Setup.exe) com Inno Setup
+        shell: pwsh
+        run: |
+          $version = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" -replace '^v', '' } else { "1.0.0" }
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc -and (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          if (-not $iscc) {
+            choco install innosetup -y
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          Write-Host "Compilando instalador v$version usando: $iscc"
+          & $iscc "/DMyAppVersion=$version" "installer\ergo_friend.iss"
 
       - name: Verificar artefatos gerados
         shell: pwsh
         run: |
-          if (-not (Test-Path "dist\ErgoFriend\ErgoFriend.exe")) {
-            throw "ErgoFriend.exe não encontrado!"
+          foreach ($path in @(
+            "dist\ErgoFriend\ErgoFriend.exe",
+            "dist\ErgoFriend\_internal\pose_landmarker_lite.task",
+            "dist\ErgoFriend-Windows.zip",
+            "dist\ErgoFriend-Setup.exe"
+          )) {
+            if (-not (Test-Path $path)) {
+              throw "Artefato esperado não encontrado: $path"
+            }
           }
-          if (-not (Test-Path "dist\ErgoFriend\_internal\pose_landmarker_lite.task")) {
-            throw "pose_landmarker_lite.task não foi embutido no bundle!"
-          }
-          if (-not (Test-Path "dist\ErgoFriend-Windows.zip")) {
-            throw "ErgoFriend-Windows.zip não encontrado!"
-          }
-          Get-Item "dist\ErgoFriend-Windows.zip" | Format-List Name, Length
+          Get-Item "dist\ErgoFriend-Setup.exe", "dist\ErgoFriend-Windows.zip" | Format-List Name, Length
 
-      - name: Salvar artefato no GitHub Actions
+      - name: Salvar artefatos no GitHub Actions
         uses: actions/upload-artifact@v4
         with:
-          name: ErgoFriend-Windows
-          path: dist/ErgoFriend-Windows.zip
+          name: ErgoFriend-Windows-Release
+          path: |
+            dist/ErgoFriend-Setup.exe
+            dist/ErgoFriend-Windows.zip
           retention-days: 14
 
       - name: Publicar GitHub Release
@@ -63,4 +81,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: dist/ErgoFriend-Windows.zip
+          files: |
+            dist/ErgoFriend-Setup.exe
+            dist/ErgoFriend-Windows.zip

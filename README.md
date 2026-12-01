@@ -102,7 +102,13 @@ python build_exe.py
 
 O script usa `ergo_friend.spec` (modo `--onedir`) e gera:
 - `dist/ErgoFriend/ErgoFriend.exe` — executável pronto para uso local.
-- `dist/ErgoFriend-Windows.zip` — pacote compactado pronto para publicar como anexo em uma **Release do GitHub**.
+- `dist/ErgoFriend-Windows.zip` — pacote portátil compactado.
+
+Para gerar também o instalador Windows (`dist/ErgoFriend-Setup.exe`) localmente com o **Inno Setup 6**:
+```bash
+iscc /DMyAppVersion=1.0.0 installer\ergo_friend.iss
+```
+> No GitHub Actions (`.github/workflows/release.yml`), ao publicar uma tag `v*` (ex.: `v1.0.1`), tanto `ErgoFriend-Setup.exe` quanto `ErgoFriend-Windows.zip` são gerados e anexados automaticamente na **Release do GitHub**.
 
 ---
 
