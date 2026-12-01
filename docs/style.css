@@ -1,0 +1,242 @@
+:root {
+  --bg: #fafafa;
+  --text: #1c1c1c;
+  --muted: #555555;
+  --border: #d8d8d8;
+  --link: #0b57d0;
+  --code-bg: #eeeeee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141414;
+    --text: #e6e6e6;
+    --muted: #9a9a9a;
+    --border: #303030;
+    --link: #6ea8fe;
+    --code-bg: #222222;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hero {
+  padding: 48px 0 16px;
+}
+
+.subtitle {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.lead {
+  margin: 0;
+  color: var(--muted);
+}
+
+main {
+  padding: 20px 0 36px;
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+.list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.list li {
+  margin-bottom: 8px;
+}
+
+.diagram {
+  margin: 12px 0 0;
+  overflow-x: auto;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  min-width: 540px;
+  height: auto;
+}
+
+.svg-box {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.svg-line {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+
+.svg-arrow {
+  fill: var(--muted);
+}
+
+.svg-title {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.svg-sub {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.svg-meta {
+  fill: var(--muted);
+  font-size: 10.5px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--code-bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+math {
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+  font-size: 1.04em;
+}
+
+.math-block {
+  margin: 16px 0;
+  padding: 6px 0;
+  overflow-x: auto;
+}
+
+.math-block math {
+  font-size: 1.18em;
+}
+
+.credits {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 6px 14px;
+}
+
+.credits dt {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.credits dd {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 10px;
+}
+
+.btn-download {
+  display: inline-block;
+  padding: 8px 16px;
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  border-radius: 4px;
+}
+
+.btn-download:hover {
+  opacity: 0.85;
+}
+
+.meta {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.notice {
+  margin: 16px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.footer {
+  padding: 16px 0 40px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .hero {
+    padding-top: 32px;
+  }
+
+  .credits {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .credits dd {
+    margin-bottom: 10px;
+  }
+}

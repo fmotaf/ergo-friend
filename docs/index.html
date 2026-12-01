@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ergo-Friend — Monitor de Ergonomia e Postura via Webcam</title>
+  <meta name="description"
+    content="Aplicação desktop open-source para monitoramento postural em tempo real via webcam, desenvolvida para o Projeto A3 da UNIFACS.">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1>Ergo-Friend</h1>
+      <p class="lead">
+        Monitor de ergonomia e postura em tempo real via webcam. Detecta desvios de pescoço,
+        assimetria de ombros e proximidade excessiva da tela com processamento 100% local.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="sobre">
+      <h2>Sobre o projeto</h2>
+      <p>
+        O Ergo-Friend monitora pescoço, ombros e distância da tela pela webcam e alerta apenas
+        quando a má postura persiste por mais de 30 segundos (configurável), ignorando movimentos rápidos.
+      </p>
+    </section>
+
+    <section id="pipeline">
+      <h2>Como funciona</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 680 116" role="img"
+          aria-label="Pipeline de processamento: Captura OpenCV, Pose MediaPipe, Modelagem Matemática NumPy e Análise Ergonômica CustomTkinter">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+              orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" class="svg-arrow" />
+            </marker>
+          </defs>
+
+          <!-- Etapa 1 -->
+          <rect x="2" y="14" width="144" height="84" rx="4" class="svg-box" />
+          <text x="74" y="42" text-anchor="middle" class="svg-title">1. Captura</text>
+          <text x="74" y="61" text-anchor="middle" class="svg-sub">OpenCV</text>
+          <text x="74" y="78" text-anchor="middle" class="svg-meta">BGR &#x2192; RGB (30 FPS)</text>
+
+          <line x1="146" y1="56" x2="176" y2="56" class="svg-line" marker-end="url(#arrow)" />
+
+          <!-- Etapa 2 -->
+          <rect x="178" y="14" width="144" height="84" rx="4" class="svg-box" />
+          <text x="250" y="42" text-anchor="middle" class="svg-title">2. Pose</text>
+          <text x="250" y="61" text-anchor="middle" class="svg-sub">MediaPipe</text>
+          <text x="250" y="78" text-anchor="middle" class="svg-meta">Nariz, orelhas, ombros</text>
+
+          <line x1="322" y1="56" x2="352" y2="56" class="svg-line" marker-end="url(#arrow)" />
+
+          <!-- Etapa 3 -->
+          <rect x="354" y="14" width="144" height="84" rx="4" class="svg-box" />
+          <text x="426" y="42" text-anchor="middle" class="svg-title">3. Matemática</text>
+          <text x="426" y="61" text-anchor="middle" class="svg-sub">NumPy</text>
+          <text x="426" y="78" text-anchor="middle" class="svg-meta">Ângulos + filtro EMA</text>
+
+          <line x1="498" y1="56" x2="528" y2="56" class="svg-line" marker-end="url(#arrow)" />
+
+          <!-- Etapa 4 -->
+          <rect x="530" y="14" width="148" height="84" rx="4" class="svg-box" />
+          <text x="604" y="42" text-anchor="middle" class="svg-title">4. Alerta</text>
+          <text x="604" y="61" text-anchor="middle" class="svg-sub">CustomTkinter</text>
+          <text x="604" y="78" text-anchor="middle" class="svg-meta">Histerese 30s + áudio</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section id="matematica">
+      <h2>Fundamentação matemática</h2>
+
+      <h3>Álgebra linear e geometria</h3>
+      <p>
+        A postura é modelada no plano normalizado da imagem a partir do ponto médio dos ombros e do
+        vetor orientado do pescoço em relação à vertical ascendente
+        <math>
+          <msub>
+            <mi>u</mi>
+            <mi>v</mi>
+          </msub>
+          <mo>=</mo>
+          <msup>
+            <mrow>
+              <mo>[</mo>
+              <mn>0</mn>
+              <mo>,</mo>
+              <mo>&#x2212;</mo>
+              <mn>1</mn>
+              <mo>]</mo>
+            </mrow>
+            <mi>T</mi>
+          </msup>
+        </math>:
+      </p>
+
+      <div class="math-block">
+        <math display="block">
+          <msub>
+            <mi>m</mi>
+            <mi>s</mi>
+          </msub>
+          <mo>=</mo>
+          <mfrac>
+            <mrow>
+              <msub>
+                <mi>p</mi>
+                <mn>11</mn>
+              </msub>
+              <mo>+</mo>
+              <msub>
+                <mi>p</mi>
+                <mn>12</mn>
+              </msub>
+            </mrow>
+            <mn>2</mn>
+          </mfrac>
+          <mo>,</mo>
+          <mspace width="1.5em" />
+          <msub>
+            <mi>v</mi>
+            <mi>n</mi>
+          </msub>
+          <mo>=</mo>
+          <msub>
+            <mi>p</mi>
+            <mn>0</mn>
+          </msub>
+          <mo>&#x2212;</mo>
+          <msub>
+            <mi>m</mi>
+            <mi>s</mi>
+          </msub>
+          <mo>,</mo>
+          <mspace width="1.5em" />
+          <mi>&#x03B8;</mi>
+          <mo>=</mo>
+          <mi>arccos</mi>
+          <mo>(</mo>
+          <mfrac>
+            <mrow>
+              <msub>
+                <mi>v</mi>
+                <mi>n</mi>
+              </msub>
+              <mo>&#x22C5;</mo>
+              <msub>
+                <mi>u</mi>
+                <mi>v</mi>
+              </msub>
+            </mrow>
+            <mrow>
+              <mo>&#x2016;</mo>
+              <msub>
+                <mi>v</mi>
+                <mi>n</mi>
+              </msub>
+              <mo>&#x2016;</mo>
+            </mrow>
+          </mfrac>
+          <mo>)</mo>
+        </math>
+      </div>
+
+      <p>
+        O desnível dos ombros e da cabeça usa <math>
+          <mi>atan2</mi>
+        </math> com canonização
+        horizontal (<math>
+          <msub>
+            <mi>v</mi>
+            <mi>x</mi>
+          </msub>
+          <mo>&#x2265;</mo>
+          <mn>0</mn>
+        </math>),
+        mantendo os ângulos contínuos em
+        <math>
+          <mo>[</mo>
+          <mo>&#x2212;</mo>
+          <mn>90</mn>
+          <mo>&#x00B0;</mo>
+          <mo>,</mo>
+          <mo>+</mo>
+          <mn>90</mn>
+          <mo>&#x00B0;</mo>
+          <mo>]</mo>
+        </math>
+        sem saltos em <math>
+          <mo>&#x00B1;</mo>
+          <mn>180</mn>
+          <mo>&#x00B0;</mo>
+        </math> em câmeras frontais.
+        Transformações no plano são representadas por matrizes homogêneas
+        <math>
+          <mn>3</mn>
+          <mo>&#x00D7;</mo>
+          <mn>3</mn>
+        </math>.
+      </p>
+
+      <h3>Relação de recorrência linear (EMA)</h3>
+      <p>
+        Para estabilizar as leituras da webcam, cada ângulo passa por um filtro de média móvel
+        exponencial definido pela recorrência linear de 1ª ordem:
+      </p>
+
+      <div class="math-block">
+        <math display="block">
+          <msub>
+            <mi>&#x03B8;</mi>
+            <mi>n</mi>
+          </msub>
+          <mo>=</mo>
+          <mi>&#x03B1;</mi>
+          <mo>&#x22C5;</mo>
+          <msubsup>
+            <mi>&#x03B8;</mi>
+            <mi>n</mi>
+            <mtext>med</mtext>
+          </msubsup>
+          <mo>+</mo>
+          <mo>(</mo>
+          <mn>1</mn>
+          <mo>&#x2212;</mo>
+          <mi>&#x03B1;</mi>
+          <mo>)</mo>
+          <mo>&#x22C5;</mo>
+          <msub>
+            <mi>&#x03B8;</mi>
+            <mrow>
+              <mi>n</mi>
+              <mo>&#x2212;</mo>
+              <mn>1</mn>
+            </mrow>
+          </msub>
+        </math>
+      </div>
+
+      <p>
+        Com <math>
+          <mi>&#x03B1;</mi>
+          <mo>=</mo>
+          <mn>0,25</mn>
+        </math>, oscilações bruscas de alta
+        frequência são amortecidas de forma determinística e contínua, descartando leituras
+        inválidas (<code>NaN</code>/<code>Inf</code>).
+      </p>
+    </section>
+
+    <section id="recursos">
+      <h2>Principais recursos</h2>
+      <ul class="list">
+        <li><strong>Calibração personalizada (tecla <code>C</code>):</strong> registra a postura neutra individual em 30
+          amostras.</li>
+        <li><strong>Tolerância configurável:</strong> barra de progresso de 15s a 60s com recuperação gradual ao
+          corrigir a postura.</li>
+        <li><strong>Sensibilidade ajustável:</strong> controles em tempo real para limite de pescoço e assimetria de
+          ombros.</li>
+        <li><strong>Privacidade total:</strong> nenhuma imagem ou vídeo é gravado ou transmitido pela rede.</li>
+        <li><strong>Atalhos:</strong> <code>Espaço</code> inicia/pausa o monitoramento e <code>C</code> recalibra a
+          postura.</li>
+      </ul>
+    </section>
+
+    <section id="equipe">
+      <h2>Equipe e disciplina</h2>
+      <dl class="credits">
+        <dt>Instituição</dt>
+        <dd>UNIFACS &mdash; Ciência da Computação (Projeto A3, 2026.2)</dd>
+
+        <dt>Alunos</dt>
+        <dd>Bruno Melo, Fernando Mota e Lucas Lopes Albino</dd>
+
+        <dt>Professores</dt>
+        <dd>Alberlan Lopes, Inácio Borges e Norberto Maciel</dd>
+
+        <dt>Tecnologias</dt>
+        <dd>Python 3.12, OpenCV, MediaPipe, NumPy, CustomTkinter, Pytest, PyInstaller e Inno Setup</dd>
+      </dl>
+    </section>
+
+    <section id="download">
+      <h2>Download</h2>
+      <div class="actions">
+        <a class="btn-download"
+          href="https://github.com/fmotaf/ergo-friend/releases/latest/download/ErgoFriend-Setup.exe">
+          Baixar ErgoFriend-Setup.exe (Windows)
+        </a>
+        <a href="https://github.com/fmotaf/ergo-friend/releases">Todas as releases</a>
+        <a href="https://github.com/fmotaf/ergo-friend">Código-fonte no GitHub</a>
+      </div>
+
+      <p class="meta">
+        Windows 10/11 (64-bit) &middot; Uso offline (modelo MediaPipe embutido) &middot; Não exige administrador
+      </p>
+
+      <blockquote class="notice">
+        <strong>Sobre o Windows SmartScreen:</strong> por ser um projeto acadêmico open-source sem
+        certificado digital comercial, o Windows pode exibir <em>"Fornecedor desconhecido"</em>
+        ao abrir o instalador. Isso indica apenas ausência de certificado pago &mdash; clique em
+        <strong>Mais informações &rarr; Executar assim mesmo</strong>.
+      </blockquote>
+    </section>
+  </main>
+
+</body>
+
+</html>
