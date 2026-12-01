@@ -10,46 +10,45 @@
 <body>
   <header class="hero">
     <div class="container">
-      <p class="eyebrow">UNIFACS &middot; Projeto A3 &middot; Estruturas Matemáticas e Computação Gráfica</p>
+      <p class="subtitle">UNIFACS &middot; Projeto A3 &middot; Estruturas Matemáticas e Computação Gráfica</p>
       <h1>Ergo-Friend</h1>
       <p class="lead">
         Monitor de ergonomia e postura em tempo real via webcam. Detecta desvios de pescoço,
-        assimetria de ombros e proximidade excessiva da tela com processamento <strong>100% local</strong>.
+        assimetria de ombros e proximidade excessiva da tela com processamento 100% local.
       </p>
     </div>
   </header>
 
   <main class="container">
     <section id="sobre">
-      <h2>Sobre o Projeto</h2>
+      <h2>Sobre o projeto</h2>
       <p>
         Passar horas em frente ao computador frequentemente leva a desvios posturais silenciosos,
         como anteriorização do pescoço, inclinação lateral da cabeça e desalinhamento dos ombros.
-        O <strong>Ergo-Friend</strong> usa visão computacional e modelagem geométrica formal para
-        acompanhar a postura pela webcam e emitir alertas apenas quando um desvio persiste além
-        de uma janela de tolerância configurável (padrão: 30 segundos), evitando interrupções em
-        movimentos naturais.
+        O Ergo-Friend usa visão computacional e modelagem geométrica formal para acompanhar a
+        postura pela webcam e emitir alertas apenas quando um desvio persiste além de uma janela
+        de tolerância configurável (padrão: 30 segundos), evitando interrupções em movimentos naturais.
       </p>
     </section>
 
     <section id="pipeline">
-      <h2>Como Funciona</h2>
+      <h2>Como funciona</h2>
       <ol class="steps">
         <li>
-          <strong>Captura de Vídeo (OpenCV):</strong> lê o fluxo da webcam em tempo real com
+          <strong>Captura de vídeo (OpenCV):</strong> lê o fluxo da webcam em tempo real com
           espelhamento horizontal intuitivo e conversão BGR &rarr; RGB.
         </li>
         <li>
-          <strong>Estimação de Pose (MediaPipe PoseLandmarker):</strong> extrai marcos anatômicos
+          <strong>Estimação de pose (MediaPipe PoseLandmarker):</strong> extrai marcos anatômicos
           normalizados (nariz, orelhas e ombros) localmente, sem enviar imagens para a nuvem.
         </li>
         <li>
-          <strong>Modelagem Matemática e Suavização (NumPy):</strong> calcula ângulos posturais via
+          <strong>Modelagem matemática e suavização (NumPy):</strong> calcula ângulos posturais via
           álgebra linear e aplica filtragem temporal por relação de recorrência (EMA) para eliminar
           o ruído (<em>jitter</em>) entre frames.
         </li>
         <li>
-          <strong>Análise Ergonômica e Alerta (CustomTkinter):</strong> compara os desvios ao
+          <strong>Análise ergonômica e alerta (CustomTkinter):</strong> compara os desvios ao
           <em>baseline</em> calibrado do usuário, acumula o tempo de má postura com histerese
           suave e dispara alertas visuais e sonoros não-bloqueantes.
         </li>
@@ -57,51 +56,44 @@
     </section>
 
     <section id="matematica">
-      <h2>Fundamentação Matemática</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>Álgebra Linear e Geometria</h3>
-          <p>
-            A postura é modelada no plano normalizado da imagem usando o ponto médio dos ombros
-            <code>m_s = (p11 + p12) / 2</code> e o vetor orientado do pescoço
-            <code>v_n = p0 - m_s</code> em relação à vertical ascendente <code>u_v = [0, -1]^T</code>.
-          </p>
-          <p>
-            O desnível dos ombros e da cabeça usa <code>atan2</code> com canonização horizontal
-            (<code>v_x &ge; 0</code>), mantendo os ângulos contínuos em <code>[-90&deg;, +90&deg;]</code>
-            sem saltos em <code>&plusmn;180&deg;</code> em câmeras frontais. Transformações no plano
-            são representadas por matrizes homogêneas <code>3&times;3</code>.
-          </p>
-        </article>
+      <h2>Fundamentação matemática</h2>
 
-        <article class="card">
-          <h3>Relação de Recorrência Linear (EMA)</h3>
-          <p>
-            Para estabilizar as leituras da webcam, cada ângulo passa por um filtro de média móvel
-            exponencial definido pela recorrência linear de 1ª ordem:
-          </p>
-          <pre><code>&theta;_n = &alpha; &middot; &theta;_n^(med) + (1 - &alpha;) &middot; &theta;_(n-1)</code></pre>
-          <p>
-            Com <code>&alpha; = 0,25</code>, oscilações bruscas de alta frequência são amortecidas
-            de forma determinística e contínua, descartando leituras inválidas (<code>NaN</code>/<code>Inf</code>).
-          </p>
-        </article>
-      </div>
+      <h3>Álgebra linear e geometria</h3>
+      <p>
+        A postura é modelada no plano normalizado da imagem usando o ponto médio dos ombros
+        <code>m_s = (p11 + p12) / 2</code> e o vetor orientado do pescoço
+        <code>v_n = p0 - m_s</code> em relação à vertical ascendente <code>u_v = [0, -1]^T</code>.
+        O desnível dos ombros e da cabeça usa <code>atan2</code> com canonização horizontal
+        (<code>v_x &ge; 0</code>), mantendo os ângulos contínuos em <code>[-90&deg;, +90&deg;]</code>
+        sem saltos em <code>&plusmn;180&deg;</code> em câmeras frontais. Transformações no plano
+        são representadas por matrizes homogêneas <code>3&times;3</code>.
+      </p>
+
+      <h3>Relação de recorrência linear (EMA)</h3>
+      <p>
+        Para estabilizar as leituras da webcam, cada ângulo passa por um filtro de média móvel
+        exponencial definido pela recorrência linear de 1ª ordem:
+      </p>
+      <pre><code>&theta;_n = &alpha; &middot; &theta;_n^(med) + (1 - &alpha;) &middot; &theta;_(n-1)</code></pre>
+      <p>
+        Com <code>&alpha; = 0,25</code>, oscilações bruscas de alta frequência são amortecidas
+        de forma determinística e contínua, descartando leituras inválidas (<code>NaN</code>/<code>Inf</code>).
+      </p>
     </section>
 
     <section id="recursos">
-      <h2>Principais Recursos</h2>
+      <h2>Principais recursos</h2>
       <ul class="list">
         <li><strong>Calibração personalizada (tecla <code>C</code>):</strong> registra a postura neutra individual em 30 amostras.</li>
         <li><strong>Tolerância configurável:</strong> barra de progresso de 15s a 60s com recuperação gradual ao corrigir a postura.</li>
-        <li><strong>Sensibilidade ajustável:</strong> sliders em tempo real para limite de pescoço e assimetria de ombros.</li>
+        <li><strong>Sensibilidade ajustável:</strong> controles em tempo real para limite de pescoço e assimetria de ombros.</li>
         <li><strong>Privacidade total:</strong> nenhuma imagem ou vídeo é gravado ou transmitido pela rede.</li>
-        <li><strong>Atalhos ágeis:</strong> <code>Espaço</code> inicia/pausa o monitoramento e <code>C</code> recalibra a postura.</li>
+        <li><strong>Atalhos:</strong> <code>Espaço</code> inicia/pausa o monitoramento e <code>C</code> recalibra a postura.</li>
       </ul>
     </section>
 
     <section id="equipe">
-      <h2>Equipe e Disciplina</h2>
+      <h2>Equipe e disciplina</h2>
       <dl class="credits">
         <dt>Instituição</dt>
         <dd>UNIFACS &mdash; Ciência da Computação (Projeto A3, 2026.2)</dd>
@@ -109,7 +101,7 @@
         <dt>Alunos</dt>
         <dd>Bruno Melo, Fernando Mota e Lucas Lopes Albino</dd>
 
-        <dt>Professores Orientadores</dt>
+        <dt>Professores</dt>
         <dd>Alberlan Lopes, Inácio Borges e Norberto Maciel</dd>
 
         <dt>Tecnologias</dt>
@@ -120,37 +112,29 @@
     <section id="download">
       <h2>Download</h2>
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/fmotaf/ergo-friend/releases/latest/download/ErgoFriend-Setup.exe">
-          Baixar Instalador para Windows (.exe)
+        <a class="btn-download" href="https://github.com/fmotaf/ergo-friend/releases/latest/download/ErgoFriend-Setup.exe">
+          Baixar ErgoFriend-Setup.exe (Windows)
         </a>
-        <a class="btn btn-secondary" href="https://github.com/fmotaf/ergo-friend/releases">
-          Todas as Releases
-        </a>
-        <a class="btn btn-secondary" href="https://github.com/fmotaf/ergo-friend">
-          Código-fonte no GitHub
-        </a>
+        <a href="https://github.com/fmotaf/ergo-friend/releases">Todas as releases</a>
+        <a href="https://github.com/fmotaf/ergo-friend">Código-fonte no GitHub</a>
       </div>
 
       <p class="meta">
-        Windows 10/11 (64-bit) &middot; Uso 100% offline (modelo MediaPipe embutido) &middot; Não exige privilégios de administrador
+        Windows 10/11 (64-bit) &middot; Uso offline (modelo MediaPipe embutido) &middot; Não exige administrador
       </p>
 
-      <aside class="notice" aria-label="Aviso sobre o Windows SmartScreen">
-        <strong>Nota sobre o Windows SmartScreen:</strong> por ser um projeto acadêmico open-source sem
-        certificado digital comercial pago, o Windows pode exibir a tela <em>"Fornecedor desconhecido"</em>
-        ao abrir o instalador. Isso é um aviso padrão de reputação, não uma detecção de malware &mdash;
-        basta clicar em <strong>Mais informações &rarr; Executar assim mesmo</strong>.
-      </aside>
+      <blockquote class="notice">
+        <strong>Sobre o Windows SmartScreen:</strong> por ser um projeto acadêmico open-source sem
+        certificado digital comercial, o Windows pode exibir <em>"Fornecedor desconhecido"</em>
+        ao abrir o instalador. Isso indica apenas ausência de certificado pago &mdash; clique em
+        <strong>Mais informações &rarr; Executar assim mesmo</strong>.
+      </blockquote>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <p>
-        Ergo-Friend &middot; Projeto acadêmico open-source &middot;
-        <a href="https://github.com/fmotaf/ergo-friend">GitHub</a> &middot;
-        <a href="https://github.com/fmotaf/ergo-friend/releases/latest">Última Release</a>
-      </p>
+      Ergo-Friend &middot; UNIFACS 2026.2
     </div>
   </footer>
 </body>
