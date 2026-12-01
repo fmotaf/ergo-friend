@@ -1,0 +1,66 @@
+name: Release — Build Executável Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build Windows (.exe) e GitHub Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest pyinstaller
+
+      - name: Validar testes antes do build
+        run: |
+          pytest -v tests
+
+      - name: Gerar executável e pacote Release (.zip)
+        run: |
+          python build_exe.py
+
+      - name: Verificar artefatos gerados
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist\ErgoFriend\ErgoFriend.exe")) {
+            throw "ErgoFriend.exe não encontrado!"
+          }
+          if (-not (Test-Path "dist\ErgoFriend\_internal\pose_landmarker_lite.task")) {
+            throw "pose_landmarker_lite.task não foi embutido no bundle!"
+          }
+          if (-not (Test-Path "dist\ErgoFriend-Windows.zip")) {
+            throw "ErgoFriend-Windows.zip não encontrado!"
+          }
+          Get-Item "dist\ErgoFriend-Windows.zip" | Format-List Name, Length
+
+      - name: Salvar artefato no GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: ErgoFriend-Windows
+          path: dist/ErgoFriend-Windows.zip
+          retention-days: 14
+
+      - name: Publicar GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/ErgoFriend-Windows.zip

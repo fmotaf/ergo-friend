@@ -185,3 +185,20 @@ def test_frontal_webcam_good_posture_and_ema_continuity():
         t += 0.1
     assert metrics.state == PostureState.GOOD
 
+
+def test_resolve_model_path_pyinstaller_meipass(tmp_path, monkeypatch):
+    """Valida resolução do arquivo .task dentro de um bundle congelado (sys._MEIPASS)."""
+    from vision.pose_detector import DEFAULT_MODEL_FILENAME, resolve_default_model_path
+
+    fake_bundle_dir = tmp_path / "meipass_bundle"
+    fake_bundle_dir.mkdir()
+    fake_model = fake_bundle_dir / DEFAULT_MODEL_FILENAME
+    fake_model.write_bytes(b"fake-task-weights")
+
+    monkeypatch.setattr("sys._MEIPASS", str(fake_bundle_dir), raising=False)
+    monkeypatch.setattr("sys.frozen", True, raising=False)
+
+    resolved = resolve_default_model_path()
+    assert resolved == str(fake_model)
+
+
