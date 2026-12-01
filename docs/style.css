@@ -46,8 +46,7 @@ body {
 }
 
 .hero {
-  padding: 56px 0 40px;
-  border-bottom: 1px solid var(--border);
+  padding: 56px 0 24px;
 }
 
 .eyebrow {
@@ -221,8 +220,7 @@ pre code {
 }
 
 .footer {
-  padding: 24px 0;
-  border-top: 1px solid var(--border);
+  padding: 24px 0 40px;
   font-size: 0.86rem;
   color: var(--muted);
 }
