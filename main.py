@@ -4,7 +4,7 @@ import argparse
 import multiprocessing
 import os
 import sys
-from gui.app_window import ErgoFriendApp
+import traceback
 
 
 def _configure_frozen_stdio() -> None:
@@ -19,6 +19,8 @@ def _configure_frozen_stdio() -> None:
 def main():
     multiprocessing.freeze_support()
     _configure_frozen_stdio()
+
+    from gui.app_window import ErgoFriendApp
 
     parser = argparse.ArgumentParser(
         description="Ergo-Friend — Monitor de Ergonomia e Postura via Webcam (UNIFACS A3)"
@@ -42,4 +44,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        if getattr(sys, "frozen", False):
+            log_path = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "ergo_friend_error.log")
+            with open(log_path, "w", encoding="utf-8") as f:
+                traceback.print_exc(file=f)
+        raise

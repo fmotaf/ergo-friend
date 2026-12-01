@@ -43,8 +43,6 @@ a = Analysis(
         "IPython",
         "jupyter",
         "notebook",
-        "matplotlib",
-        "scipy",
         "pandas",
     ],
     noarchive=False,

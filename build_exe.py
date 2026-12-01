@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 from vision.pose_detector import DEFAULT_MODEL_FILENAME, MODEL_URL
 
@@ -41,12 +42,14 @@ def ensure_model_present() -> None:
 
 def build_executable() -> None:
     """Invoca o PyInstaller usando ergo_friend.spec."""
+    workpath = os.path.join(PROJECT_ROOT, "build", f"work_{int(time.time())}")
     cmd = [
         sys.executable,
         "-m",
         "PyInstaller",
         "--noconfirm",
-        "--clean",
+        "--workpath",
+        workpath,
         SPEC_FILE,
     ]
     print(f"[build] Executando: {' '.join(cmd)}")
