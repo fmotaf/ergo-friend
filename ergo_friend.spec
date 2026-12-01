@@ -6,6 +6,7 @@ from PyInstaller.utils.hooks import collect_all
 
 project_root = os.path.abspath(SPECPATH)
 model_file = os.path.join(project_root, "pose_landmarker_lite.task")
+version_file = os.path.join(project_root, "installer", "version_info.txt")
 
 datas = []
 binaries = []
@@ -67,6 +68,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    version=version_file if os.path.exists(version_file) else None,
 )
 
 coll = COLLECT(

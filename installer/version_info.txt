@@ -1,0 +1,33 @@
+# UTF-8
+# Metadados de versão Windows incorporados em ErgoFriend.exe pelo PyInstaller
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 0, 2, 0),
+    prodvers=(1, 0, 2, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo(
+      [
+        StringTable(
+          '041604B0',
+          [
+            StringStruct('CompanyName', 'UNIFACS - Projeto A3 (Bruno Melo, Fernando Mota, Lucas Lopes Albino)'),
+            StringStruct('FileDescription', 'Ergo-Friend - Monitor de Ergonomia e Postura via Webcam'),
+            StringStruct('FileVersion', '1.0.2.0'),
+            StringStruct('InternalName', 'ErgoFriend'),
+            StringStruct('OriginalFilename', 'ErgoFriend.exe'),
+            StringStruct('ProductName', 'Ergo-Friend'),
+            StringStruct('ProductVersion', '1.0.2.0'),
+          ]
+        )
+      ]
+    ),
+    VarFileInfo([VarStruct('Translation', [0x0416, 1200])])
+  ]
+)
