@@ -296,3 +296,54 @@ def test_edge_case_recurrence_smoother_alpha_one_and_jitter():
     assert math.isclose(output, 10.0, abs_tol=0.5)
 
 
+def test_frontal_camera_shoulder_inclination_no_180_jump():
+    """Regressão: câmera frontal (p11.x > p12.x) não pode gerar ±180° nem salto descontínuo."""
+    # Ombros nivelados vistos de frente: ombro esquerdo à direita da imagem (x=0.7)
+    p_left = Point2D(0.7, 0.6)
+    p_right = Point2D(0.3, 0.6)
+    phi_level = calculate_shoulder_inclination(p_left, p_right)
+    assert math.isclose(phi_level, 0.0, abs_tol=1e-6)
+    assert math.copysign(1.0, phi_level) == 1.0  # Garante +0.0 (não -0.0)
+
+    # Reprodução exata do caso real (~2.4°): antes retornava 177.6°
+    dy_2_4 = 0.4 * math.tan(math.radians(2.4))
+    phi_pos = calculate_shoulder_inclination(Point2D(0.7, 0.6 + dy_2_4), Point2D(0.3, 0.6))
+    phi_neg = calculate_shoulder_inclination(Point2D(0.7, 0.6 - dy_2_4), Point2D(0.3, 0.6))
+    assert math.isclose(phi_pos, 2.4, abs_tol=1e-3)
+    assert math.isclose(phi_neg, -2.4, abs_tol=1e-3)
+
+    # Varredura contínua cruzando a horizontal (dy de -0.05 a +0.05): sem saltos > 2°
+    dys = np.linspace(-0.05, 0.05, 21)
+    angles = [
+        calculate_shoulder_inclination(Point2D(0.7, 0.6 + float(dy)), Point2D(0.3, 0.6))
+        for dy in dys
+    ]
+    assert all(-90.0 <= a <= 90.0 for a in angles)
+    max_step = max(abs(angles[i + 1] - angles[i]) for i in range(len(angles) - 1))
+    assert max_step < 2.0
+
+    # Caso extremo vertical (dx = 0): ±90° sem NaN
+    assert math.isclose(
+        abs(calculate_shoulder_inclination(Point2D(0.5, 0.3), Point2D(0.5, 0.7))),
+        90.0,
+        abs_tol=1e-4,
+    )
+
+
+def test_frontal_camera_head_tilt_no_180_jump():
+    """Regressão: inclinação lateral da cabeça em câmera frontal (p7.x > p8.x)."""
+    # Orelhas niveladas de frente para a webcam
+    left_ear = Point2D(0.6, 0.3)
+    right_ear = Point2D(0.4, 0.3)
+    gamma_level = calculate_head_tilt(left_ear, right_ear)
+    assert math.isclose(gamma_level, 0.0, abs_tol=1e-6)
+
+    # Inclinação de 5° para cada lado
+    dy_5 = 0.2 * math.tan(math.radians(5.0))
+    gamma_pos = calculate_head_tilt(Point2D(0.6, 0.3 + dy_5), Point2D(0.4, 0.3))
+    gamma_neg = calculate_head_tilt(Point2D(0.6, 0.3 - dy_5), Point2D(0.4, 0.3))
+    assert math.isclose(gamma_pos, 5.0, abs_tol=1e-3)
+    assert math.isclose(gamma_neg, -5.0, abs_tol=1e-3)
+
+
+
