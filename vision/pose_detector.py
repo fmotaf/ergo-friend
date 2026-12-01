@@ -1,6 +1,7 @@
 """Módulo de detecção de pose corporal via MediaPipe Tasks PoseLandmarker."""
 
 import os
+import sys
 import urllib.request
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
@@ -42,25 +43,45 @@ class PoseDetectionResult:
     raw_landmarks: Optional[List[Point3D]] = None
 
 
+def resolve_default_model_path(filename: str = DEFAULT_MODEL_FILENAME) -> str:
+    """Resolve o caminho do modelo MediaPipe em ambiente dev ou executável PyInstaller."""
+    candidate_paths: List[str] = []
+
+    # 1. Empacotado via PyInstaller (--onedir ou --onefile)
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidate_paths.append(os.path.join(meipass, filename))
+        candidate_paths.append(os.path.join(meipass, "assets", filename))
+
+    if getattr(sys, "frozen", False):
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        candidate_paths.append(os.path.join(exe_dir, filename))
+
+    # 2. Ambiente de desenvolvimento local
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root = os.path.abspath(os.path.join(current_dir, ".."))
+    candidate_paths.extend([
+        os.path.join(project_root, filename),
+        os.path.join(current_dir, filename),
+        filename,
+    ])
+
+    for path in candidate_paths:
+        if os.path.exists(path):
+            return path
+
+    # Fallback para download automático em local gravável
+    if getattr(sys, "frozen", False):
+        return os.path.join(os.path.dirname(os.path.abspath(sys.executable)), filename)
+    return os.path.join(project_root, filename)
+
+
 class PoseDetector:
     """Gerenciador do modelo de detecção de pose corporal."""
 
     def __init__(self, model_path: Optional[str] = None):
         if model_path is None:
-            # Procura no diretório atual ou raiz do projeto
-            current_dir = os.path.dirname(os.path.abspath(__file__))
-            project_root = os.path.abspath(os.path.join(current_dir, ".."))
-            candidate_paths = [
-                os.path.join(project_root, DEFAULT_MODEL_FILENAME),
-                os.path.join(current_dir, DEFAULT_MODEL_FILENAME),
-                DEFAULT_MODEL_FILENAME,
-            ]
-            for p in candidate_paths:
-                if os.path.exists(p):
-                    model_path = p
-                    break
-            if model_path is None:
-                model_path = os.path.join(project_root, DEFAULT_MODEL_FILENAME)
+            model_path = resolve_default_model_path()
 
         self.model_path = model_path
         self._ensure_model_exists()

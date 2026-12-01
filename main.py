@@ -1,11 +1,25 @@
 """Ponto de entrada principal da aplicação Ergo-Friend."""
 
 import argparse
+import multiprocessing
+import os
 import sys
 from gui.app_window import ErgoFriendApp
 
 
+def _configure_frozen_stdio() -> None:
+    """Evita erro de escrita em print() quando executado como .exe windowed (console=False)."""
+    if getattr(sys, "frozen", False):
+        if sys.stdout is None:
+            sys.stdout = open(os.devnull, "w", encoding="utf-8")
+        if sys.stderr is None:
+            sys.stderr = open(os.devnull, "w", encoding="utf-8")
+
+
 def main():
+    multiprocessing.freeze_support()
+    _configure_frozen_stdio()
+
     parser = argparse.ArgumentParser(
         description="Ergo-Friend — Monitor de Ergonomia e Postura via Webcam (UNIFACS A3)"
     )

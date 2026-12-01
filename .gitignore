@@ -24,3 +24,8 @@ Thumbs.db
 .coverage
 htmlcov/
 
+# Artefatos de build do executável (PyInstaller / GitHub Release)
+build/
+dist/
+
+

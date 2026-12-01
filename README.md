@@ -91,6 +91,21 @@ pytest tests
 
 ---
 
+## 📦 Gerando o Executável Windows (GitHub Release)
+
+Para empacotar a aplicação como executável desktop independente (com o modelo `pose_landmarker_lite.task` embutido para execução offline):
+
+```bash
+pip install pyinstaller
+python build_exe.py
+```
+
+O script usa `ergo_friend.spec` (modo `--onedir`) e gera:
+- `dist/ErgoFriend/ErgoFriend.exe` — executável pronto para uso local.
+- `dist/ErgoFriend-Windows.zip` — pacote compactado pronto para publicar como anexo em uma **Release do GitHub**.
+
+---
+
 ## 📁 Estrutura de Diretórios
 
 ```
@@ -122,7 +137,7 @@ ergo-friend/
 │   ├── theme.py               # Paleta de cores, tipografia e raios de borda macOS
 │   └── app_window.py          # Janela principal, sidebar de preferências e cards de métricas
 │
-├── tests/                     # Testes automatizados (15 testes passando)
+├── tests/                     # Testes automatizados (26 testes passando)
 │   ├── __init__.py
 │   ├── test_math_model.py     # Testes da álgebra linear e relação de recorrência
 │   └── test_analysis.py       # Testes da máquina de estados, calibração e timer
