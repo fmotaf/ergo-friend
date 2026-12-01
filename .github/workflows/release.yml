@@ -33,9 +33,9 @@ jobs:
         run: |
           pytest -v tests
 
-      - name: Gerar executável e pacote portátil (.zip)
+      - name: Gerar binários do executável (PyInstaller)
         run: |
-          python build_exe.py
+          python build_exe.py --no-zip
 
       - name: Compilar instalador Windows (ErgoFriend-Setup.exe) com Inno Setup
         shell: pwsh
@@ -58,22 +58,19 @@ jobs:
           foreach ($path in @(
             "dist\ErgoFriend\ErgoFriend.exe",
             "dist\ErgoFriend\_internal\pose_landmarker_lite.task",
-            "dist\ErgoFriend-Windows.zip",
             "dist\ErgoFriend-Setup.exe"
           )) {
             if (-not (Test-Path $path)) {
               throw "Artefato esperado não encontrado: $path"
             }
           }
-          Get-Item "dist\ErgoFriend-Setup.exe", "dist\ErgoFriend-Windows.zip" | Format-List Name, Length
+          Get-Item "dist\ErgoFriend-Setup.exe" | Format-List Name, Length
 
-      - name: Salvar artefatos no GitHub Actions
+      - name: Salvar instalador no GitHub Actions
         uses: actions/upload-artifact@v4
         with:
-          name: ErgoFriend-Windows-Release
-          path: |
-            dist/ErgoFriend-Setup.exe
-            dist/ErgoFriend-Windows.zip
+          name: ErgoFriend-Setup
+          path: dist/ErgoFriend-Setup.exe
           retention-days: 14
 
       - name: Publicar GitHub Release
@@ -81,6 +78,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: |
-            dist/ErgoFriend-Setup.exe
-            dist/ErgoFriend-Windows.zip
+          files: dist/ErgoFriend-Setup.exe

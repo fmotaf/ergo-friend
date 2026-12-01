@@ -108,7 +108,7 @@ Para gerar também o instalador Windows (`dist/ErgoFriend-Setup.exe`) localmente
 ```bash
 iscc /DMyAppVersion=1.0.0 installer\ergo_friend.iss
 ```
-> No GitHub Actions (`.github/workflows/release.yml`), ao publicar uma tag `v*` (ex.: `v1.0.1`), tanto `ErgoFriend-Setup.exe` quanto `ErgoFriend-Windows.zip` são gerados e anexados automaticamente na **Release do GitHub**.
+> No GitHub Actions (`.github/workflows/release.yml`), ao publicar uma tag `v*` (ex.: `v1.0.2`), apenas o instalador `ErgoFriend-Setup.exe` é gerado e anexado automaticamente na **Release do GitHub**.
 
 ---
 
