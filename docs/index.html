@@ -60,13 +60,48 @@
 
       <h3>Álgebra linear e geometria</h3>
       <p>
-        A postura é modelada no plano normalizado da imagem usando o ponto médio dos ombros
-        <code>m_s = (p11 + p12) / 2</code> e o vetor orientado do pescoço
-        <code>v_n = p0 - m_s</code> em relação à vertical ascendente <code>u_v = [0, -1]^T</code>.
-        O desnível dos ombros e da cabeça usa <code>atan2</code> com canonização horizontal
-        (<code>v_x &ge; 0</code>), mantendo os ângulos contínuos em <code>[-90&deg;, +90&deg;]</code>
-        sem saltos em <code>&plusmn;180&deg;</code> em câmeras frontais. Transformações no plano
-        são representadas por matrizes homogêneas <code>3&times;3</code>.
+        A postura é modelada no plano normalizado da imagem a partir do ponto médio dos ombros e do
+        vetor orientado do pescoço em relação à vertical ascendente
+        <math><msub><mi>u</mi><mi>v</mi></msub><mo>=</mo><msup><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mo>&#x2212;</mo><mn>1</mn><mo>]</mo></mrow><mi>T</mi></msup></math>:
+      </p>
+
+      <div class="math-block">
+        <math display="block">
+          <msub><mi>m</mi><mi>s</mi></msub>
+          <mo>=</mo>
+          <mfrac>
+            <mrow><msub><mi>p</mi><mn>11</mn></msub><mo>+</mo><msub><mi>p</mi><mn>12</mn></msub></mrow>
+            <mn>2</mn>
+          </mfrac>
+          <mo>,</mo>
+          <mspace width="1.5em"/>
+          <msub><mi>v</mi><mi>n</mi></msub>
+          <mo>=</mo>
+          <msub><mi>p</mi><mn>0</mn></msub>
+          <mo>&#x2212;</mo>
+          <msub><mi>m</mi><mi>s</mi></msub>
+          <mo>,</mo>
+          <mspace width="1.5em"/>
+          <mi>&#x03B8;</mi>
+          <mo>=</mo>
+          <mi>arccos</mi>
+          <mo>(</mo>
+          <mfrac>
+            <mrow><msub><mi>v</mi><mi>n</mi></msub><mo>&#x22C5;</mo><msub><mi>u</mi><mi>v</mi></msub></mrow>
+            <mrow><mo>&#x2016;</mo><msub><mi>v</mi><mi>n</mi></msub><mo>&#x2016;</mo></mrow>
+          </mfrac>
+          <mo>)</mo>
+        </math>
+      </div>
+
+      <p>
+        O desnível dos ombros e da cabeça usa <math><mi>atan2</mi></math> com canonização
+        horizontal (<math><msub><mi>v</mi><mi>x</mi></msub><mo>&#x2265;</mo><mn>0</mn></math>),
+        mantendo os ângulos contínuos em
+        <math><mo>[</mo><mo>&#x2212;</mo><mn>90</mn><mo>&#x00B0;</mo><mo>,</mo><mo>+</mo><mn>90</mn><mo>&#x00B0;</mo><mo>]</mo></math>
+        sem saltos em <math><mo>&#x00B1;</mo><mn>180</mn><mo>&#x00B0;</mo></math> em câmeras frontais.
+        Transformações no plano são representadas por matrizes homogêneas
+        <math><mn>3</mn><mo>&#x00D7;</mo><mn>3</mn></math>.
       </p>
 
       <h3>Relação de recorrência linear (EMA)</h3>
@@ -74,10 +109,25 @@
         Para estabilizar as leituras da webcam, cada ângulo passa por um filtro de média móvel
         exponencial definido pela recorrência linear de 1ª ordem:
       </p>
-      <pre><code>&theta;_n = &alpha; &middot; &theta;_n^(med) + (1 - &alpha;) &middot; &theta;_(n-1)</code></pre>
+
+      <div class="math-block">
+        <math display="block">
+          <msub><mi>&#x03B8;</mi><mi>n</mi></msub>
+          <mo>=</mo>
+          <mi>&#x03B1;</mi>
+          <mo>&#x22C5;</mo>
+          <msubsup><mi>&#x03B8;</mi><mi>n</mi><mtext>med</mtext></msubsup>
+          <mo>+</mo>
+          <mo>(</mo><mn>1</mn><mo>&#x2212;</mo><mi>&#x03B1;</mi><mo>)</mo>
+          <mo>&#x22C5;</mo>
+          <msub><mi>&#x03B8;</mi><mrow><mi>n</mi><mo>&#x2212;</mo><mn>1</mn></mrow></msub>
+        </math>
+      </div>
+
       <p>
-        Com <code>&alpha; = 0,25</code>, oscilações bruscas de alta frequência são amortecidas
-        de forma determinística e contínua, descartando leituras inválidas (<code>NaN</code>/<code>Inf</code>).
+        Com <math><mi>&#x03B1;</mi><mo>=</mo><mn>0,25</mn></math>, oscilações bruscas de alta
+        frequência são amortecidas de forma determinística e contínua, descartando leituras
+        inválidas (<code>NaN</code>/<code>Inf</code>).
       </p>
     </section>
 
