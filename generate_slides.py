@@ -5,9 +5,13 @@ minimalista, diagramas vetoriais nativos e gráfico da relação de recorrência
 
 Uso:
     .venv\\Scripts\\python.exe generate_slides.py
+    .venv\\Scripts\\python.exe generate_slides.py --video-url "URL_PRIVADA" --output Apresentacao_A3_Entrega.pdf
 """
 
+import argparse
 import math
+import os
+from typing import Optional
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
@@ -775,7 +779,7 @@ def slide_08_results(c: canvas.Canvas) -> None:
         row_y -= 32
 
 
-def slide_09_demo(c: canvas.Canvas) -> None:
+def slide_09_demo(c: canvas.Canvas, video_url: Optional[str] = None) -> None:
     draw_background(c, 9)
     y = draw_header(c, "08 • Interação ao Vivo", "Roteiro da Demonstração do Protótipo")
 
@@ -800,16 +804,51 @@ def slide_09_demo(c: canvas.Canvas) -> None:
         draw_wrapped_text(c, desc, MARGIN_X + 54, sy - 28, W - 2 * MARGIN_X - 54, size=12, leading=17, color=TEXT_MUTED)
         sy -= 86
 
-    # Rodapé de destaque da demo
-    c.setFillColor(ACCENT_SOFT)
-    c.setStrokeColor(ACCENT)
-    c.roundRect(MARGIN_X, 56, W - 2 * MARGIN_X, 34, 4, fill=1, stroke=1)
-    c.setFillColor(ACCENT)
-    c.setFont("Helvetica-Bold", 11.5)
-    c.drawCentredString(
-        W / 2, 69,
-        "Página pública e download do instalador:  https://fmotaf.github.io/ergo-friend/",
-    )
+    pages_url = "https://fmotaf.github.io/ergo-friend/"
+    bar_y, bar_h = 54, 38
+    total_w = W - 2 * MARGIN_X
+
+    if video_url:
+        # 2 blocos clicáveis lado a lado (somente em build local com --video-url / DEMO_VIDEO_URL)
+        gap = 16
+        left_w = (total_w - gap) * 0.56
+        right_w = total_w - gap - left_w
+        left_x = MARGIN_X
+        right_x = left_x + left_w + gap
+
+        c.setFillColor(SURFACE)
+        c.setStrokeColor(BORDER)
+        c.setLineWidth(1.0)
+        c.roundRect(left_x, bar_y, left_w, bar_h, 4, fill=1, stroke=1)
+        c.setFillColor(TEXT_MAIN)
+        c.setFont("Helvetica-Bold", 10.5)
+        c.drawCentredString(left_x + left_w / 2, bar_y + 21, "Página pública e instalador")
+        c.setFillColor(ACCENT)
+        c.setFont("Helvetica", 9.5)
+        c.drawCentredString(left_x + left_w / 2, bar_y + 7, pages_url)
+        c.linkURL(pages_url, (left_x, bar_y, left_x + left_w, bar_y + bar_h), relative=0)
+
+        c.setFillColor(ACCENT)
+        c.setStrokeColor(ACCENT)
+        c.roundRect(right_x, bar_y, right_w, bar_h, 4, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.setFont("Helvetica-Bold", 11)
+        c.drawCentredString(right_x + right_w / 2, bar_y + 20, "Assistir vídeo de demonstração")
+        c.setFont("Helvetica", 9)
+        c.drawCentredString(right_x + right_w / 2, bar_y + 7, "Clique aqui para abrir o vídeo no navegador")
+        c.linkURL(video_url, (right_x, bar_y, right_x + right_w, bar_y + bar_h), relative=0)
+    else:
+        # Versão pública (GitHub): apenas o link clicável da GitHub Page
+        c.setFillColor(ACCENT_SOFT)
+        c.setStrokeColor(ACCENT)
+        c.roundRect(MARGIN_X, 56, total_w, 34, 4, fill=1, stroke=1)
+        c.setFillColor(ACCENT)
+        c.setFont("Helvetica-Bold", 11.5)
+        c.drawCentredString(
+            W / 2, 69,
+            f"Página pública e download do instalador:  {pages_url}",
+        )
+        c.linkURL(pages_url, (MARGIN_X, 56, MARGIN_X + total_w, 90), relative=0)
 
 
 def slide_10_conclusion(c: canvas.Canvas) -> None:
@@ -862,7 +901,20 @@ def slide_10_conclusion(c: canvas.Canvas) -> None:
 
 
 def main() -> None:
-    output_path = "Apresentacao_A3_ErgoFriend.pdf"
+    parser = argparse.ArgumentParser(description="Gera a apresentação PDF 16:9 do Ergo-Friend.")
+    parser.add_argument(
+        "--video-url",
+        default=os.environ.get("DEMO_VIDEO_URL"),
+        help="URL opcional de vídeo de demonstração (somente para cópia local; não commitar URLs privadas).",
+    )
+    parser.add_argument(
+        "--output",
+        default="Apresentacao_A3_ErgoFriend.pdf",
+        help="Caminho do PDF de saída (padrão: Apresentacao_A3_ErgoFriend.pdf).",
+    )
+    args = parser.parse_args()
+
+    output_path = args.output
     c = canvas.Canvas(output_path, pagesize=(W, H))
     c.setTitle("Ergo-Friend — Apresentação Projeto A3 (UNIFACS)")
     c.setAuthor("Bruno Melo, Fernando Mota, Lucas Lopes Albino")
@@ -876,7 +928,7 @@ def main() -> None:
         slide_06_recurrence,
         slide_07_development,
         slide_08_results,
-        slide_09_demo,
+        lambda cv: slide_09_demo(cv, video_url=args.video_url),
         slide_10_conclusion,
     ]
     for idx, render_fn in enumerate(slides):
@@ -885,7 +937,8 @@ def main() -> None:
             c.showPage()
 
     c.save()
-    print(f"[slides] Apresentação gerada com sucesso: {output_path} ({len(slides)} slides 16:9)")
+    mode = "com link de vídeo (local)" if args.video_url else "versão pública (sem URL privada)"
+    print(f"[slides] Apresentação gerada com sucesso: {output_path} ({len(slides)} slides 16:9 — {mode})")
 
 
 if __name__ == "__main__":
