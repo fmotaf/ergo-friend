@@ -1,8 +1,8 @@
 {
-  "configured": false,
+  "configured": true,
   "kdf": "PBKDF2-SHA256",
   "iterations": 600000,
-  "salt": "",
-  "iv": "",
-  "ciphertext": ""
+  "salt": "ekNLRPMXprRq9e1iV4usFQ==",
+  "iv": "sY8DeFzo588SR9dS",
+  "ciphertext": "LTFoXVvfB5H4Rs32vO4as6uMmxtzGssYydO3lWd8EVkUsHTYj3dUcKq55cDkdQQFOOTfbgoaq3cC02NI1satCB2EDm5bx+xlDrriE+brF8RlWwoBI9ga3hmsb8t9PjuzTJzex0TxhJZXw5oRTmwlhWX8tlCxMCvrAhcZ5tny+u1znhs4BJ5YNN10GY2Fh+RhujWLLq9uFe2UO5QthJ7oKIo="
 }
