@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ergo-Friend — Acesso à Demonstração</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .auth-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 12px;
+    }
+    .auth-input {
+      flex: 1 1 240px;
+      padding: 9px 12px;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .auth-input:focus {
+      outline: 2px solid var(--link);
+      outline-offset: 1px;
+    }
+    .auth-btn {
+      padding: 9px 18px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--bg);
+      background: var(--text);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .status {
+      min-height: 1.4em;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .status.error {
+      color: #c0392b;
+    }
+    .unlocked {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="subtitle"><a href="../">&larr; Voltar para Ergo-Friend</a></p>
+      <h1>Acesso à Demonstração</h1>
+      <p class="lead">
+        Digite a senha de acesso para descriptografar os links do vídeo de demonstração e da apresentação do Projeto A3.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <form id="unlock-form" class="auth-form" autocomplete="off">
+        <input
+          id="password"
+          class="auth-input"
+          type="password"
+          placeholder="Senha de acesso"
+          required
+          autofocus
+        >
+        <button id="submit-btn" class="auth-btn" type="submit">Desbloquear</button>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <div id="unlocked" class="unlocked hidden">
+        <h2>Materiais liberados</h2>
+        <div class="actions">
+          <a id="video-link" class="btn-download" href="#" target="_blank" rel="noopener noreferrer">
+            Assistir vídeo de demonstração
+          </a>
+          <a id="slides-link" href="#" target="_blank" rel="noopener noreferrer">
+            Abrir apresentação (PDF)
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Criptografia local no navegador (PBKDF2-SHA256 + AES-256-GCM) &middot; Ergo-Friend
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById("unlock-form");
+    const passwordInput = document.getElementById("password");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusEl = document.getElementById("status");
+    const unlockedEl = document.getElementById("unlocked");
+    const videoLink = document.getElementById("video-link");
+    const slidesLink = document.getElementById("slides-link");
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function decryptPayload(payload, password) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      const key = await crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: b64ToBytes(payload.salt),
+          iterations: payload.iterations,
+          hash: "SHA-256",
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const decrypted = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(payload.iv) },
+        key,
+        b64ToBytes(payload.ciphertext)
+      );
+      return JSON.parse(new TextDecoder().decode(decrypted));
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.className = "status";
+      statusEl.textContent = "Verificando senha...";
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch("./payload.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("Payload não encontrado.");
+        const payload = await res.json();
+
+        if (!payload.configured) {
+          statusEl.className = "status error";
+          statusEl.textContent = "Acesso ainda não configurado. Execute 'node encrypt_demo.mjs' localmente.";
+          return;
+        }
+
+        const data = await decryptPayload(payload, passwordInput.value);
+        videoLink.href = data.videoUrl;
+        slidesLink.href = data.slidesUrl || "../Apresentacao_A3_ErgoFriend.pdf";
+        unlockedEl.classList.remove("hidden");
+        statusEl.textContent = "Acesso liberado.";
+        passwordInput.value = "";
+      } catch (_err) {
+        unlockedEl.classList.add("hidden");
+        statusEl.className = "status error";
+        statusEl.textContent = "Senha incorreta.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
